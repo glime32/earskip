@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Pastintro",
+  "version": "0.1.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "homepage_url": "https://github.com/glime32/pastintro",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "48": "icons/48.png" } },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.netflix.com/*",
+        "*://www.primevideo.com/*",
+        "*://*.amazon.com/*/video/*",
+        "*://*.amazon.fr/*/video/*",
+        "*://*.amazon.co.uk/*/video/*",
+        "*://*.amazon.de/*/video/*",
+        "*://*.amazon.es/*/video/*",
+        "*://*.amazon.it/*/video/*",
+        "*://*.amazon.co.jp/*/video/*",
+        "*://www.disneyplus.com/*",
+        "*://www.crunchyroll.com/*",
+        "*://static.crunchyroll.com/*",
+        "*://animationdigitalnetwork.com/*",
+        "*://play.max.com/*",
+        "*://play.hbomax.com/*",
+        "*://tv.apple.com/*",
+        "*://www.paramountplus.com/*",
+        "*://www.hulu.com/*",
+        "*://www.peacocktv.com/*"
+      ],
+      "js": ["src/sites.js", "src/find.js", "src/content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pastintro@glime32.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

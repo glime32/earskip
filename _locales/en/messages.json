@@ -1,0 +1,13 @@
+{
+  "description": { "message": "Presses the “Skip intro”, “Skip recap” and “Skip credits” buttons for you on streaming sites. No account, no tracking." },
+  "on": { "message": "Skip for me" },
+  "intro": { "message": "Intros and openings" },
+  "recap": { "message": "Recaps" },
+  "credits": { "message": "End credits" },
+  "toast": { "message": "Tell me when it skips" },
+  "sites": { "message": "Works on" },
+  "report": { "message": "A button was missed" },
+  "skipped_intro": { "message": "Intro skipped" },
+  "skipped_recap": { "message": "Recap skipped" },
+  "skipped_credits": { "message": "Credits skipped" }
+}
