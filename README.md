@@ -11,7 +11,7 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 - It never presses "Skip ad".
 - It sends nothing: no account, no analytics, no server. [Privacy](PRIVACY.md)
 - It asks for access to the listed sites only, not to every page you visit.
-- About 200 lines of JavaScript, no dependency, nothing to build.
+- About 250 lines of JavaScript, no dependency, nothing to build.
 
 ## Sites
 
@@ -22,13 +22,17 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 | Disney+ | works | not checked yet |
 | Crunchyroll | works | not checked yet |
 | ADN | works | not checked yet |
-| Max | works | not checked yet |
+| Canal+ | works | not checked yet |
+| HBO Max | works | not checked yet |
 | Apple TV | works | not checked yet |
 | Paramount+ | works | not checked yet |
 | Hulu | works | not checked yet |
 | Peacock | works | not checked yet |
+| Plex | works | not checked yet |
 
 "Fake player" is a test page that imitates the site's button, run in real Firefox and Edge. Real sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
+
+Some of these services forbid this kind of tool in their terms of use. Read yours, then decide.
 
 ## Install
 
@@ -36,7 +40,7 @@ The stores will be linked here once the extension is published. Until then, [loa
 
 ## How it works
 
-Every 0.4 seconds, on the listed sites, Earskip looks for a visible button near a playing video. It knows the marks some sites put on their buttons, and what the buttons say in about a dozen languages. It presses once per kind of button and per episode, then checks that the video moved. If the video did not move, it tries twice more, then stops.
+Every 0.4 seconds, on the listed sites, Earskip looks for a visible button near a playing video. It knows the marks some sites put on their buttons, and what the buttons say in about 35 languages. It presses once per kind of button and per episode, then checks that the video moved. If the video did not move, it tries twice more, then stops.
 
 ## Next
 

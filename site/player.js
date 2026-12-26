@@ -21,6 +21,8 @@ window.chrome = {
   },
   i18n: { getMessage: () => '' },
 };
+// The page shows the list that the extension uses, so it is written in one place only.
+document.querySelector('.names').textContent = SITES.map((s) => s.name.replaceAll(' ', '\u00a0')).join(', ');
 SITES.push({ name: 'This page', host: /./, buttons: { intro: '.skip' } });
 
 let started = false;
