@@ -1,5 +1,5 @@
 {
-  "description": { "message": "Appuie à ta place sur « Passer l'intro », « Passer le résumé » et « Passer le générique » sur les sites de streaming. Ni compte, ni pistage." },
+  "description": { "message": "Appuie à ta place sur « Passer l'intro », « Passer le résumé » et « Passer le générique ». Ni compte, ni pistage." },
   "on": { "message": "Passer à ma place" },
   "intro": { "message": "Intros et openings" },
   "recap": { "message": "Résumés" },
