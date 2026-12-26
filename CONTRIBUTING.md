@@ -30,8 +30,9 @@ There is nothing to build. Clone the repository and load it:
 
 ```sh
 node --test test/*.test.mjs        # button texts, half a second
-node test/browsers.mjs firefox     # real Firefox, invisible, about 25 s
+node test/browsers.mjs firefox     # real Firefox, invisible, under two minutes
 node test/browsers.mjs edge        # same with Edge; a path can follow
+node test/sessions.mjs firefox     # whole simulated evenings, about two minutes
 ```
 
-You need Node 24 or later and `openssl`. The browser tests never reach the real sites: every address leads to the fake player in `test/pages`.
+You need Node 24 or later and `openssl`. The browser tests never reach the real sites: every address leads to the simulated players in `test/pages`. `ONLY=sites`, `marks`, `rules` or `page` runs one part of `browsers.mjs`. What the evenings cover: [docs/players/simulation.md](docs/players/simulation.md).

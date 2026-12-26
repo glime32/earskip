@@ -11,15 +11,15 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 - It never presses "Skip ad".
 - It sends nothing: no account, no analytics, no server. [Privacy](PRIVACY.md)
 - It asks for access to the listed sites only, not to every page you visit.
-- About 250 lines of JavaScript, no dependency, nothing to build.
+- Fewer than 300 lines of JavaScript, no dependency, nothing to build.
 
 ## Sites
 
 | Site | Simulated player | Live site |
 |---|---|---|
-| Netflix | works | not checked yet |
+| Netflix | works, and on recorded pieces | not checked yet |
 | Prime Video | works, and on recorded pages | not checked yet |
-| Disney+ | works | not checked yet |
+| Disney+ | works, and on recorded pieces | not checked yet |
 | Crunchyroll | works | not checked yet |
 | ADN | works | not checked yet |
 | Canal+ | works | not checked yet |
@@ -30,7 +30,7 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 | Peacock | works | not checked yet |
 | Plex | works | not checked yet |
 
-What was tried on each one, and what its terms say: [docs/players](docs/players/README.md). "Simulated player" is a test page that imitates the site's button, run in real Firefox and Edge. Live sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
+What was tried on each one, and what its terms say: [docs/players](docs/players/README.md). "Simulated player" is a test page that imitates the site's button, run in real Firefox and Edge, through [whole evenings](docs/players/simulation.md) for the five most detailed ones. Live sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
 
 Some streaming sites forbid tools like this one in their terms. Earskip only presses a button they already show, and it is up to you to use it there or not.
 
@@ -44,7 +44,7 @@ Every 0.4 seconds, on the listed sites, Earskip looks for a visible button near 
 
 ## Next
 
-Some players have no Skip button at all. The plan is to recognise an opening by its music, on your computer, from one episode to the next, on sites you choose. It is not started. Ideas are welcome in the issues.
+Some players have no Skip button at all. We are studying whether an opening can be recognised by its music, on your computer, on sites you choose. It is an experiment, not a promise. Ideas are welcome in the issues.
 
 ## Thanks
 

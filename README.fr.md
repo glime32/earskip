@@ -11,13 +11,13 @@ Il n'y a rien à régler. Quand le site montre son bouton « Passer », Earskip 
 - Elle n'appuie jamais sur « Passer l'annonce ».
 - Elle n'envoie rien : ni compte, ni mesure d'audience, ni serveur. [Vie privée](PRIVACY.md)
 - Elle demande l'accès aux seuls sites de la liste, pas à toutes les pages que tu visites.
-- Environ 250 lignes de JavaScript, aucune dépendance, rien à compiler.
+- Moins de 300 lignes de JavaScript, aucune dépendance, rien à compiler.
 
 ## Sites
 
 Netflix, Prime Video, Disney+, Crunchyroll, ADN, Canal+, HBO Max, Apple TV, Paramount+, Hulu, Peacock et Plex.
 
-Tous passent l'essai sur un lecteur simulé qui imite leur bouton, dans de vrais Firefox et Edge ; Prime Video a aussi été rejoué sur des pages enregistrées. Le détail par site est dans [docs/players](docs/players/README.md), en anglais. Aucun n'a encore été vérifié sur le vrai site en direct, parce qu'il faut un abonnement. Si tu en as un, regarde un épisode et [dis-nous si ça marche](CONTRIBUTING.md).
+Tous passent l'essai sur un lecteur simulé qui imite leur bouton, dans de vrais Firefox et Edge ; Prime Video a aussi été rejoué sur des pages enregistrées, Netflix et Disney+ sur des morceaux. Le détail par site est dans [docs/players](docs/players/README.md), en anglais. Aucun n'a encore été vérifié sur le vrai site en direct, parce qu'il faut un abonnement. Si tu en as un, regarde un épisode et [dis-nous si ça marche](CONTRIBUTING.md).
 
 Certains sites de streaming interdisent ce genre d'outil dans leurs conditions. Earskip appuie seulement sur un bouton qu'ils affichent déjà, et c'est à toi de choisir si tu l'utilises chez eux.
 
@@ -31,6 +31,6 @@ Toutes les 0,4 seconde, sur les sites de la liste, Earskip cherche un bouton vis
 
 ## La suite
 
-Certains lecteurs n'ont aucun bouton « Passer ». L'idée est de reconnaître un opening à sa musique, sur ton ordinateur, d'un épisode à l'autre, sur les sites que tu choisis. Ce n'est pas commencé. Les idées sont les bienvenues dans les tickets.
+Certains lecteurs n'ont aucun bouton « Passer ». Nous étudions si un opening peut se reconnaître à sa musique, sur ton ordinateur, sur les sites que tu choisis. C'est une expérience, pas une promesse. Les idées sont les bienvenues dans les tickets.
 
 Le code est sous licence MIT. Les images viennent de « Sol Levante » (2020), Akira Saitoh, Production I.G, Netflix, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr), remontées : voir [CREDITS](CREDITS.md). Sans lien avec les services cités ; leurs noms appartiennent à leurs propriétaires.
