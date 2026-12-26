@@ -1,10 +1,10 @@
-# Pastintro
+# Earskip
 
 Presses "Skip intro", "Skip recap" and "Skip credits" for you on streaming sites. For Firefox, Edge and Chrome.
 
 [Version française](README.fr.md)
 
-There is nothing to set up. When the site shows its Skip button, Pastintro presses it. If you go back to watch the opening, it lets it play.
+There is nothing to set up. When the site shows its Skip button, Earskip presses it. If you go back to watch the opening, it lets it play.
 
 - It never presses "Skip ad".
 - It sends nothing: no account, no analytics, no server. [Privacy](PRIVACY.md)
@@ -34,7 +34,7 @@ The stores will be linked here once the extension is published. Until then, [loa
 
 ## How it works
 
-Every 0.4 seconds, on the listed sites, Pastintro looks for a visible button near a playing video. It knows the marks some sites put on their buttons, and what the buttons say in about a dozen languages. It presses once per kind of button and per episode, then checks that the video moved. If the video did not move, it tries twice more, then stops.
+Every 0.4 seconds, on the listed sites, Earskip looks for a visible button near a playing video. It knows the marks some sites put on their buttons, and what the buttons say in about a dozen languages. It presses once per kind of button and per episode, then checks that the video moved. If the video did not move, it tries twice more, then stops.
 
 ## Next
 

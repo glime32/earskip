@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Pastintro",
+  "name": "Earskip",
   "version": "0.1.0",
   "description": "__MSG_description__",
   "default_locale": "en",
-  "homepage_url": "https://github.com/glime32/pastintro",
+  "homepage_url": "https://github.com/glime32/earskip",
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "permissions": ["storage"],
   "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "48": "icons/48.png" } },
@@ -38,7 +38,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "pastintro@glime32.github.io",
+      "id": "earskip@glime32.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": { "required": ["none"] }
     }

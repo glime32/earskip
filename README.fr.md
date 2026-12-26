@@ -1,10 +1,10 @@
-# Pastintro
+# Earskip
 
 Appuie à ta place sur « Passer l'intro », « Passer le résumé » et « Passer le générique » sur les sites de streaming. Pour Firefox, Edge et Chrome.
 
 [English version](README.md)
 
-Il n'y a rien à régler. Quand le site montre son bouton « Passer », Pastintro appuie dessus. Si tu reviens en arrière pour regarder l'opening, elle le laisse jouer.
+Il n'y a rien à régler. Quand le site montre son bouton « Passer », Earskip appuie dessus. Si tu reviens en arrière pour regarder l'opening, elle le laisse jouer.
 
 - Elle n'appuie jamais sur « Passer l'annonce ».
 - Elle n'envoie rien : ni compte, ni mesure d'audience, ni serveur. [Vie privée](PRIVACY.md)
@@ -23,7 +23,7 @@ Les liens des boutiques arriveront ici à la sortie. En attendant, [charge le do
 
 ## Comment ça marche
 
-Toutes les 0,4 seconde, sur les sites de la liste, Pastintro cherche un bouton visible près d'une vidéo en lecture. Elle connaît les marques que certains sites mettent sur leurs boutons, et ce que ces boutons disent dans une douzaine de langues. Elle appuie une fois par sorte de bouton et par épisode, puis vérifie que la vidéo a avancé. Sinon, elle réessaie deux fois et s'arrête.
+Toutes les 0,4 seconde, sur les sites de la liste, Earskip cherche un bouton visible près d'une vidéo en lecture. Elle connaît les marques que certains sites mettent sur leurs boutons, et ce que ces boutons disent dans une douzaine de langues. Elle appuie une fois par sorte de bouton et par épisode, puis vérifie que la vidéo a avancé. Sinon, elle réessaie deux fois et s'arrête.
 
 ## La suite
 

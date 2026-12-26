@@ -1,6 +1,6 @@
 # Privacy
 
-Pastintro collects nothing and sends nothing.
+Earskip collects nothing and sends nothing.
 
 - It makes no network request. There is no server, no account and no analytics.
 - It runs only on the streaming sites listed in `manifest.json`. There, it looks for a "Skip" button and for the video that is playing.
@@ -11,7 +11,7 @@ Any change to this page will be visible in the history of this file.
 
 # Vie privée
 
-Pastintro ne collecte rien et n'envoie rien.
+Earskip ne collecte rien et n'envoie rien.
 
 - Elle ne fait aucune requête sur le réseau. Il n'y a ni serveur, ni compte, ni mesure d'audience.
 - Elle ne tourne que sur les sites de streaming écrits dans `manifest.json`. Elle y cherche un bouton « Passer » et la vidéo en cours.

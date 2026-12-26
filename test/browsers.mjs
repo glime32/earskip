@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const [kind = 'firefox', given] = process.argv.slice(2);
 const root = join(import.meta.dirname, '..');
-const work = mkdtempSync(join(tmpdir(), 'pastintro-'));
+const work = mkdtempSync(join(tmpdir(), 'earskip-'));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-subj', '/CN=test', '-keyout', `${work}/key`, '-out', `${work}/cert`], { stdio: 'ignore' });
