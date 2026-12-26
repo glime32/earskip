@@ -5,7 +5,7 @@
 | Address | `www.peacocktv.com`, in the United States |
 | Marks | None. The text decides. |
 | Seen by | Intro Skipper 4.1.0 (March 2026), by a class that is not used here |
-| Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
+| Tried | Simulated, one button at a time, in Firefox 162 and Edge 159. Never seen on the real site: it needs an account. |
 
 ## What its terms say
 

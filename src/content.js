@@ -65,7 +65,7 @@
 
     // One success per kind and per episode: whoever goes back to watch the opening gets to watch it.
     const p = (presses[found.kind] ??= { count: 0, at: 0, time: 0, done: false, told: false });
-    if (p.done || p.count === 3 || (p.count && since(p) < 1.5)) return;
+    if (p.done || p.count === 3 || (p.count && (since(p) < 3 || video.seeking || video.readyState < 3))) return;
     p.count += 1;
     p.at = performance.now();
     p.time = video.currentTime;

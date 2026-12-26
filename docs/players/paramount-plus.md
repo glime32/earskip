@@ -5,7 +5,7 @@
 | Address | `www.paramountplus.com` |
 | Marks | None. The class `skip-button` is too common to be trusted; the text decides. |
 | Seen by | Skippr 0.6.0 and Intro Skipper 4.1.0 |
-| Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
+| Tried | Simulated, one button at a time, in Firefox 162 and Edge 159. Never seen on the real site: it needs an account. |
 
 ## What its terms say
 

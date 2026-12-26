@@ -5,7 +5,7 @@
 | Address | `play.hbomax.com` and `www.hbomax.com`. `play.max.com` now leads there. |
 | Marks | `data-testid="player-ux-skip-button"`; earlier `player-skip-intro-button` and `player-skip-recap-button` |
 | Seen by | Skippr 0.6.0 (October 2026) and Intro Skipper 4.1.0 (March 2026) |
-| Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
+| Tried | Simulated, one button at a time, in Firefox 162 and Edge 159. Never seen on the real site: it needs an account. |
 
 ## What its terms say
 

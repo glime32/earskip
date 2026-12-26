@@ -4,8 +4,8 @@
 |---|---|
 | Address | `www.disneyplus.com` |
 | Marks | `skip__button` with an `aria-label`, on the older player. The current one puts the button inside two shadow roots (`skip-overlay`, then `skip-button`): the text decides. |
-| Seen by | Skippr 0.6.0 (October 2026) for the shadow roots, Intro Skipper 4.1.0 for the older player |
-| Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
+| Seen by | Skippr 0.6.0 (October 2026), Theater Mode Everywhere (November 2026) and AutoSkip for Netflix & Disney+ (checked by its author on the live player in December 2026) for the shadow roots, Intro Skipper 4.1.0 for the older player |
+| Tried | Simulated, whole evenings, in Firefox 162 and Edge 159 ([how](simulation.md)). Replayed on one recorded piece of the real player, to which we added the button. Never seen on the real site: it needs an account. |
 
 ## What its terms say
 

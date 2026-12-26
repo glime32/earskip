@@ -2,22 +2,22 @@
 
 One page per player: its button, what its terms say, and what has been tried.
 
-| Player | Tried on | Terms about automated tools |
+| Player | Tried | Terms about automated tools |
 |---|---|---|
-| [Netflix](netflix.md) | a copy | forbidden, broadly |
-| [Prime Video](prime-video.md) | real pages, saved and replayed | nothing found |
-| [Disney+](disney-plus.md) | a copy | forbidden |
-| [Crunchyroll](crunchyroll.md) | a copy | forbidden |
-| [ADN](adn.md) | a copy | nothing found |
-| [Canal+](canal-plus.md) | a copy | not read |
-| [HBO Max](hbo-max.md) | a copy | forbidden, in an old version |
-| [Apple TV](apple-tv.md) | a copy | copying and measuring only |
-| [Paramount+](paramount-plus.md) | a copy | altering the player is forbidden |
-| [Hulu](hulu.md) | a copy | forbidden |
-| [Peacock](peacock.md) | a copy | not read |
-| [Plex](plex.md) | a copy | allowed, at your own risk |
+| [Netflix](netflix.md) | simulated evenings, replayed pieces | forbidden, broadly |
+| [Prime Video](prime-video.md) | simulated evenings, replayed pages | nothing found |
+| [Disney+](disney-plus.md) | simulated evenings, replayed piece | forbidden |
+| [Crunchyroll](crunchyroll.md) | simulated evenings | forbidden |
+| [ADN](adn.md) | simulated evenings | nothing found |
+| [Canal+](canal-plus.md) | simulated button | not read |
+| [HBO Max](hbo-max.md) | simulated button | forbidden, in an old version |
+| [Apple TV](apple-tv.md) | simulated button | copying and measuring only |
+| [Paramount+](paramount-plus.md) | simulated button | altering the player is forbidden |
+| [Hulu](hulu.md) | simulated button | forbidden |
+| [Peacock](peacock.md) | simulated button | not read |
+| [Plex](plex.md) | simulated button | allowed, at your own risk |
 
-"A copy" is a page we wrote, with the button as other extensions and their bug reports show it. It proves that Earskip finds and presses that button. It does not prove that the site still has it.
+**No player has been seen working on the real site yet.** "Simulated" is a page we wrote after what others observed, "replayed" is a page saved from the real player: [how, and what it proves](simulation.md).
 
 Some streaming sites forbid tools like this one in their terms. Earskip only presses a button they already show, and it is up to you to use it there or not.
 

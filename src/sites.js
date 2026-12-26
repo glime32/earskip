@@ -21,6 +21,7 @@ const SITES = [
     name: 'Crunchyroll',
     host: /(^|\.)crunchyroll\.com$/,
     buttons: { any: '[data-testid="skip-intro-icon"], [data-testid="skipIntroText"]' },
+    lingers: true, // the button stays in the page when its time is over
   },
   {
     name: 'ADN',

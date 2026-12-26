@@ -5,7 +5,7 @@
 | Address | `animationdigitalnetwork.com` |
 | Marks | `data-testid="skip-intro-button"`, `data-testid="skip-ending-button"`, inside `.vjs-time-code-skip-buttons` |
 | Seen by | Skippr 0.6.0 (October 2026) |
-| Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
+| Tried | Simulated, whole evenings, in Firefox 162 and Edge 159 ([how](simulation.md)). Never seen on the real site: it needs an account. |
 
 ## What its terms say
 

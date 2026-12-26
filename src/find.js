@@ -20,8 +20,8 @@ const SKIP = words(`skip, passer, sauter, ignorer, überspring*, omitir, saltar,
 // Never pressed, even next to "skip intro": ads, trailers, previews, and the switches that turn a site's own skipping on
 const NEVER = words(`ad, ads, advert*, commercial*, comercial*, sponsor*, pub, pubs, publicit*, annonce*, annonse*, werbung, anzeige*, anunci*,
   pubblicit*, reclam*, reklam*, mainos*, hirdet*, διαφήμιση*, реклам*, quảng cáo, iklan, 広告, 광고, 广告, 廣告, إعلان, اعلان, פרסומ, โฆษณา, विज्ञापन,
-  trailer*, promo*, preview*, prévisualisation, aperçu, vorschau, adelanto, anteprima, prévia, zapowiedź, tanıtım*, 予告, 예고, 预告, 預告,
-  auto*, 自动, 自動, 자동`);
+  trailer*, teaser*, promo*, preview*, prévisualisation, aperçu, vorschau, adelanto, anteprima, prévia, zapowiedź, zajawk*, tanıtım*, 予告, 예고, 预告, 預告,
+  auto*, 自动, 自動, 자동, skip beat, skip and loafer, skip to loafer`); // the last three are series
 
 // Other buttons that share a mark with "skip" on some sites
 const OTHER = words(`next, suivant*, nächst*, siguiente, próxim*, prossim*, volgende, neste, nästa, sonraki, następn*, следующ*, 次, 다음, 下一,
@@ -49,7 +49,11 @@ function labelOf(el) {
   return `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.replace(/\s+/g, ' ').trim();
 }
 
-// "Skip intro" -> 'intro', "Passer le générique" -> 'theme', "Skip" -> 'skip', "Skip ad" -> 'never', "Settings" -> null
+// What a label says besides "skip" and the names of the parts: "Skip the intro" -> ['the']
+const KNOWN = new RegExp([SKIP, ...KINDS.map(([, list]) => list)].map((list) => list.source).join('|'), 'g');
+const rest = (label) => ` ${plain(label)} `.replace(KNOWN, '').split(' ').filter((w) => /\p{L}/u.test(w));
+
+// "Skip intro" -> 'intro', "Passer le générique" -> 'theme', "Skip" -> 'skip', "Skip this step" -> 'unknown', "Skip ad" -> 'never', "Settings" -> null
 function kindOf(label) {
   const s = ` ${plain(label)} `;
   if (NEVER.test(s)) return 'never';
@@ -57,7 +61,8 @@ function kindOf(label) {
   const kind = skip && KINDS.find(([, list]) => list.test(s));
   if (kind) return kind[0];
   if (OTHER.test(s)) return 'never';
-  return skip ? 'skip' : null;
+  if (!skip) return null;
+  return rest(label).some((w) => w.length > 1) ? 'unknown' : 'skip';
 }
 
 // The page, and the shadow roots inside it: Disney+ puts its button in there.
@@ -73,7 +78,26 @@ const all = (roots, selector) => roots.flatMap((root) => [...root.querySelectorA
 const SETTING = '[role]:not([role="button"]), [aria-checked], [aria-pressed], [aria-haspopup], [aria-hidden="true"], [aria-disabled="true"], :disabled';
 const ready = (el) => !el.matches(SETTING) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getClientRects().length > 0;
 
-// Players draw the button over the picture, or on the black bars around it. An episode of "Skip Beat!" in a list is not over the picture.
+// An episode in a list has a title of its own, and more to say than "skip the intro".
+function card(button, label) {
+  const words = rest(label);
+  return words.length > 3 || words.filter((w) => w.length > 3).length > 1
+    || !!button.closest('li, article, [role="listitem"], [role="menu"], [role="listbox"]') || !!button.querySelector('h1, h2, h3, h4, h5, h6');
+}
+
+// Crunchyroll leaves its button in the page with its last text, and shows it again with the controls. That old text offers nothing:
+// it must have appeared in this episode, less than 30 seconds ago, and the video must not have jumped since.
+const written = new WeakMap();
+function fresh(video, button, said) {
+  const { currentSrc: src, currentTime: at } = video;
+  const text = written.get(button);
+  if (text?.said !== said) return !!written.set(button, { said, src, last: at, until: at + 30 });
+  if (text.src !== src || Math.abs(at - text.last) > 3) text.until = 0;
+  text.last = at;
+  return at < text.until;
+}
+
+// Players draw the button over the picture, or on the black bars around it.
 function over(video, el) {
   const v = video.getBoundingClientRect();
   const b = el.getBoundingClientRect();
@@ -84,22 +108,31 @@ function over(video, el) {
 
 // The skip button on screen, or null: { button, kind }
 function findSkip(site, roots, video) {
-  const guess = video.currentTime > video.duration / 2 ? 'credits' : 'intro';
+  const late = video.currentTime > video.duration / 2;
+  const guess = late ? 'credits' : 'intro';
+  // Credits in the first half, or an opening in the second, are a leftover or a trap.
+  const inTime = (kind) => kind && (kind === 'credits') === late;
   for (const [mark, selector] of Object.entries(site.buttons)) {
     for (const el of all(roots, selector)) {
       const button = el.closest('button, [role="button"]') || el;
       const said = kindOf(labelOf(button));
-      if (said === 'never' || !button.click || !ready(button)) continue;
-      if (['intro', 'recap', 'credits'].includes(said)) return { button, kind: said };
-      return { button, kind: mark === 'any' ? guess : mark };
+      const kind = {
+        intro: 'intro', recap: 'recap', credits: 'credits', never: null,
+        theme: mark === 'any' ? guess : mark, skip: mark === 'any' ? guess : mark,
+        unknown: mark === 'any' ? null : mark, null: mark !== 'any' ? mark : late ? null : 'intro',
+      }[said];
+      if ((site.lingers && !fresh(video, button, said)) || !inTime(kind) || !button.click || !ready(button)) continue;
+      return { button, kind };
     }
   }
   for (const button of all(roots, 'button, [role="button"]')) {
     const label = labelOf(button);
     if (!label || label.length > 80) continue;
     const said = kindOf(label);
-    if (!said || said === 'never' || said === 'skip' || !ready(button) || !over(video, button)) continue;
-    return { button, kind: said === 'theme' ? guess : said };
+    if (['never', 'unknown', 'skip', null].includes(said)) continue;
+    const kind = said === 'theme' ? guess : said;
+    if ((site.lingers && !fresh(video, button, said)) || !inTime(kind) || card(button, label) || !ready(button) || !over(video, button)) continue;
+    return { button, kind };
   }
   return null;
 }

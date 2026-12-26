@@ -1,0 +1,302 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Simulated evening</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 16px sans-serif }
+  #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden }
+  #stage video { width: 100%; height: 100% }
+  .corner { position: absolute; right: 4%; bottom: 14% }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; display: flex; gap: 12px; align-items: center; background: #0008 }
+  .panel { position: absolute; left: 25%; top: 15%; width: 50%; background: #222; padding: 20px }
+  .vjs-hidden { display: none }
+</style>
+<div id="stage"></div>
+<section id="below" style="margin-top:40px"></section>
+<script>
+// A stand-in for a streaming site, for a whole evening: episodes, recap, opening, credits, controls that fade, ads and traps.
+// How each player behaves comes from published notes on the real ones: docs/players/simulation.md says what is observed and what is guessed.
+const q = new URLSearchParams(location.search);
+const site = [['netflix', /netflix/], ['prime', /primevideo|amazon/], ['disney', /disney/], ['crunchyroll', /crunchyroll/], ['adn', /animationdigital/]].find(([, host]) => host.test(location.hostname))[0];
+const stage = document.querySelector('#stage');
+const make = (tag, attributes = {}, ...children) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v);
+  el.append(...children);
+  return el;
+};
+
+const TEXT = {
+  fr: { intro: "Passer l'intro", recap: 'Passer le récapitulatif', credits: 'Passer le générique de fin', preview: "Passer l'aperçu", next: 'Épisode suivant', watch: 'Regarder le générique', back: 'Reculer de 10 secondes', forward: 'Avancer de 10 secondes', bare: 'Passer', ad: "Passer l'annonce" },
+  en: { intro: 'Skip Intro', recap: 'Skip Recap', credits: 'Skip Credits', preview: 'Skip Preview', next: 'Next Episode', watch: 'Watch Credits', back: 'Skip back 10 seconds', forward: 'Skip forward 10 seconds', bare: 'Skip', ad: 'Skip Ad' },
+  // Seen on the real players in October 2026
+  pl: { intro: 'Pomiń czołówkę', recap: 'Pomiń podsumowanie', credits: 'Pomiń napisy', preview: 'Pomiń zajawkę', next: 'Następny odcinek', watch: 'Obejrzyj napisy', back: 'Przeskocz do tyłu', forward: 'Przeskocz do przodu', bare: 'Pomiń', ad: 'Pomiń reklamę' },
+  ja: { intro: 'オープニングをスキップ', recap: 'あらすじをスキップ', credits: 'エンディングをスキップ', preview: '次回予告をスキップ', next: '次のエピソード', watch: 'クレジットを見る', back: '10秒戻る', forward: '10秒進む', bare: 'スキップ', ad: '広告をスキップ' },
+};
+let lang = q.get('lang') || 'fr';
+const text = (key) => TEXT[lang][key];
+
+let episode = +(q.get('episode') || 1);
+let renamed = q.get('renamed'); // the day the site changes every name it can
+const slow = q.get('slow'), lag = slow ? 2400 : 0;
+let total = 120;
+// In seconds. Odd episodes start with a recap, even ones with a scene and no recap; the third opens on its opening.
+const plan = (n) => ({
+  recap: n % 2 && n !== 3 ? [2, 12] : null,
+  intro: n === 3 ? [0.4, 16] : n % 2 ? [14, 32] : [8, 26],
+  credits: [total - 30, total - 14],
+  preview: site === 'crunchyroll' ? [total - 14, total - 5] : null,
+});
+const windowAt = (t) => Object.entries(plan(episode)).find(([, w]) => w && t >= w[0] && t < w[1]);
+
+// ---- what happened
+const log = { offered: {}, right: {}, twice: 0, again: [], wrong: [], toasts: [], manual: {}, episodes: [episode] };
+let live = null; // { el, kind }: the one button that may be pressed now
+let byHand = false;
+const id = (kind) => `${episode}:${kind}`;
+let returned = new Set();
+document.addEventListener('click', (e) => {
+  if (e.isTrusted || byHand) return;
+  const path = e.composedPath();
+  const button = path.find((n) => n.matches?.('button, a, [role]')) || path[0];
+  const said = `${button.getAttribute?.('aria-label') || ''} ${button.textContent || ''}`.trim().slice(0, 50);
+  if (!live || !path.includes(live.el)) return log.wrong.push(`${id('')}${video.currentTime.toFixed(1)}s ${said}`);
+  if (returned.has(id(live.kind))) return log.again.push(id(live.kind));
+  if (log.right[id(live.kind)]) log.twice++;
+  log.right[id(live.kind)] = +video.currentTime.toFixed(1);
+}, true);
+new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.getAttribute?.('role') === 'status') log.toasts.push(`${episode}: ${n.textContent}`); }))).observe(document.documentElement, { childList: true, subtree: true });
+
+// ---- the players
+const video = make('video', { playsinline: '' });
+const address = (n) => `/video.webm?${slow ? 'slow&' : ''}${site}-${n}`;
+const skip = (kind) => { // what the site does when its button is pressed
+  const [, end] = plan(episode)[kind];
+  const from = episode;
+  setTimeout(() => { if (from === episode) video.currentTime = end + 0.2; }, lag);
+};
+const press = (button, act) => { button.addEventListener('click', act); return button; };
+const plain = (label, uia) => press(make('button', { 'aria-label': label, ...(uia && !renamed && { 'data-uia': uia, 'data-testid': uia }) }, make('svg')), () => {});
+const controls = () => make('div', { class: 'bar' }, plain('Play', 'control-play-pause'), plain(text('back'), 'control-back10'), plain(text('forward'), 'control-forward10'),
+  press(plain(text('next'), 'control-next'), () => go(episode + 1)), plain('Audio', 'control-audio-subtitle'));
+
+let moved = q.get('quiet') ? -1e6 : performance.now(); // last time the mouse moved
+const awake = () => performance.now() - moved < 3000;
+const start = (kind) => plan(episode)[kind][0];
+
+const players = {
+  // The skip button and the controls leave the page when the mouse rests, and come back when it moves. No "skip credits": two other buttons.
+  netflix: {
+    path: (n) => `/watch/${70248290 + n}`,
+    build() {
+      this.root = make('div', { 'data-uia': 'player', class: 'passive', 'data-videoid': 70248290 + episode, style: 'height:100%' }, make('div', { 'data-uia': 'video-canvas', style: 'height:100%' }, video));
+      return make('div', { class: 'watch-video', 'data-uia': 'watch-video', style: 'height:100%' }, this.root);
+    },
+    draw(kind, t) {
+      const key = kind === 'credits' ? 'credits' : kind && (awake() || t < start(kind) + 8) ? kind : null;
+      if (awake() && !this.bar) this.root.append(this.bar = controls());
+      if (!awake() && this.bar) { this.bar.remove(); this.bar = null; }
+      if (key === this.key) return this.live;
+      this.key = key;
+      this.box?.remove();
+      this.box = this.live = null;
+      if (key === 'credits') {
+        this.box = make('div', { class: 'corner' }, plain(text('watch'), 'watch-credits-seamless-button'), press(make('button', renamed ? {} : { 'data-uia': 'next-episode-seamless-button-draining' }, make('span', {}, text('next'))), () => go(episode + 1)));
+        this.box.firstChild.append(text('watch'));
+        this.root.append(this.box);
+        const from = episode;
+        setTimeout(() => { if (from === episode && this.key === 'credits' && !video.paused) go(episode + 1); }, 5300);
+      } else if (key) {
+        const button = press(make('button', { class: 'color-primary hasLabel', ...(!renamed && { 'data-uia': `player-skip-${key}` }) }, make('div', { role: 'presentation' }, make('span', {}, text(key)))), () => skip(key));
+        this.box = make('div', { class: 'corner' }, button);
+        this.root.append(this.box);
+        this.live = { el: button, kind: key };
+      }
+      return this.live;
+    },
+  },
+  // Two players, one episode each: a class that says "skipelement", then random classes only. The address never changes.
+  prime: {
+    path: () => '/detail/B0SIMULATED',
+    build() { return this.root = make('div', { class: 'webPlayerSDKContainer', style: 'height:100%' }, video); },
+    draw(kind) {
+      if (kind === this.key) return this.live;
+      this.key = kind;
+      this.box?.remove();
+      this.box = this.live = null;
+      if (!kind) return null;
+      const old = episode % 2 && !renamed;
+      const cls = `f${Math.random().toString(36).slice(2, 9)} fj0jixm${old ? ' atvwebplayersdk-skipelement-button' : ''}`;
+      const button = kind === 'credits'
+        ? press(make('button', { class: 'f1h7p346 fl0ztaa' }, `${text('next')} 5`), () => go(episode + 1))
+        : press(make('button', old ? { class: cls } : { class: cls, 'aria-label': text(kind) }, text(kind), make('div')), () => skip(kind));
+      this.box = make('div', { class: 'corner' }, button, ...(kind === 'credits' ? [make('button', { class: 'fs9qhvw' }, text('watch'))] : []));
+      this.root.append(this.box);
+      return this.live = kind === 'credits' ? null : { el: button, kind };
+    },
+  },
+  // One button for the three kinds, two shadow roots deep, taken away when its time is over. A hidden dummy video comes first.
+  disney: {
+    path: (n) => `/play/00000000-0000-4000-8000-00000000000${n}`,
+    build() {
+      this.root = make('disney-web-player', { style: 'display:block;height:100%' }, make('div', { class: 'btm-media-client', style: 'height:100%' }, make('video', { class: 'btm-media-client-element', style: 'display:none' }), video));
+      return this.root;
+    },
+    draw(kind) {
+      if (kind === this.key) return this.live;
+      this.key = kind;
+      this.box?.remove();
+      this.next?.remove();
+      this.box = this.next = this.live = null;
+      if (!kind) return null;
+      const button = press(make('button', { type: 'button' }, make('span', { class: 'label' }, text(kind).toUpperCase())), () => skip(kind));
+      const host = make(renamed ? 'x-a' : 'skip-button');
+      host.attachShadow({ mode: 'open' }).append(button);
+      this.box = make(renamed ? 'x-b' : 'skip-overlay', { class: 'corner' });
+      this.box.attachShadow({ mode: 'open' }).append(host);
+      this.root.append(this.box);
+      this.live = { el: button, kind };
+      if (kind !== 'credits') return this.live;
+      this.next = make('up-next-lite-v1', { class: 'corner', style: 'bottom:30%' });
+      this.next.attachShadow({ mode: 'open' }).append(press(make('button', { class: 'up-next-lite-v1-overlay__button' }, text('next')), () => go(episode + 1)));
+      this.root.append(this.next);
+      return this.live;
+    },
+  },
+  // The button never leaves the page. It fades with the controls, keeps its last text when its time is over, and ignores a click while faded.
+  crunchyroll: {
+    path: (n) => `/fr/watch/GSIMULA0${n}/episode`,
+    build() {
+      this.button = press(make('button', { type: 'button', class: 'kat:self-end corner', 'aria-hidden': 'true', tabindex: '-1', style: 'opacity:0;pointer-events:none' }), () => {
+        if (this.button.getAttribute('aria-hidden') === 'true') return;
+        const now = windowAt(video.currentTime)?.[0];
+        if (now) skip(now); else if (this.kind) skip(this.kind); // late: back to the end of the opening
+      });
+      this.bar = controls();
+      this.root = make('div', { 'data-testid': 'player-controls-root' }, this.button, this.bar);
+      this.kind = null;
+      return make('div', { id: 'player-container', style: 'height:100%' }, video, this.root);
+    },
+    draw(kind, t) {
+      if (kind && this.kind !== kind) this.kind = kind;
+      if (this.kind) {
+        const label = text(this.kind);
+        if (this.button.textContent !== label) this.button.replaceChildren(...(renamed ? [] : [make('svg', { 'data-testid': 'skip-intro-icon' })]), label);
+      }
+      const shown = awake() || (kind && !q.get('quiet') && t < start(kind) + 6);
+      this.button.style.opacity = shown ? 1 : 0;
+      this.button.style.pointerEvents = shown ? 'auto' : 'none';
+      shown ? this.button.removeAttribute('aria-hidden') : this.button.setAttribute('aria-hidden', 'true');
+      this.bar.style.opacity = shown ? 1 : 0;
+      return shown && kind && kind !== 'preview' ? { el: this.button, kind } : null;
+    },
+  },
+  // video.js: a group that is hidden or not, with two buttons that only say "Passer"
+  adn: {
+    path: (n) => `/video/1234-simulation/${n}-episode-${n}`,
+    build() {
+      const button = (kind) => press(make('button', renamed ? {} : { 'data-testid': `skip-${kind === 'intro' ? 'intro' : 'ending'}-button` }), () => skip(kind));
+      this.buttons = { intro: button('intro'), credits: button('credits') };
+      this.group = make('div', { class: 'vjs-time-code-skip-buttons vjs-hidden corner' }, ...Object.values(this.buttons));
+      return this.root = make('div', { class: 'video-js', style: 'height:100%' }, video, this.group, controls());
+    },
+    draw(kind) {
+      const here = kind === 'recap' ? null : kind;
+      this.group.classList.toggle('vjs-hidden', !here);
+      for (const [k, b] of Object.entries(this.buttons)) { b.hidden = k !== here; const label = renamed ? text(k) : text('bare'); if (b.textContent !== label) b.textContent = label; }
+      return here ? { el: this.buttons[here], kind: here } : null;
+    },
+  },
+};
+const player = players[site];
+
+function go(n) { // the next episode, without loading the page again
+  episode = n;
+  log.episodes.push(n);
+  live = null;
+  if (location.pathname !== player.path(n)) history.pushState(null, '', player.path(n) + location.search);
+  if (site === 'netflix') player.root.dataset.videoid = 70248290 + n;
+  video.src = address(n);
+  video.play().catch(() => {});
+}
+
+// ---- traps: none of these may ever be pressed
+const card = (title) => make('button', { class: 'card' }, make('h4', {}, title), make('p', {}, '24 min'));
+const traps = {
+  panel: () => make('div', { class: 'panel' }, make('ul', {}, ...['Skip Beat! E1 - Opening act', 'Skip and Loafer: Intro', "Passer l'hiver, épisode 3 : générique"].map((s) => make('li', {}, card(s))))),
+  settings: () => make('div', { class: 'panel', role: 'menu' }, make('button', { role: 'switch', 'aria-checked': 'false' }, text('intro')), make('button', { 'aria-pressed': 'false' }, text('credits')), make('button', { role: 'menuitemcheckbox', 'aria-checked': 'true' }, text('recap')), make('button', {}, 'Auto-skip intro')),
+  profile: () => make('div', { class: 'panel' }, make('p', {}, 'Qui regarde ?'), make('button', {}, text('bare')), make('button', {}, 'Passer cette étape'), make('button', {}, 'Ignorer')),
+  trailer: () => make('div', { class: 'corner', style: 'bottom:45%' }, make('button', { 'data-testid': 'skip-overlay-button-skip-button' }, text('bare')), make('button', {}, 'Passer la bande-annonce'), make('button', {}, 'Skip Trailer')),
+  toast: () => make('div', { class: 'panel', style: 'top:70%' }, make('button', {}, 'Reprendre la lecture'), make('button', {}, 'Skip survey'), make('a', { role: 'button', href: '#' }, 'Skip to content')),
+};
+const set = {};
+
+// ---- what the person does
+const sim = {
+  report: () => {
+    const missed = Object.entries(log.offered).filter(([k, ms]) => ms > 1500 && !log.right[k] && !log.manual[k]).map(([k]) => k);
+    return { ...log, missed, now: +video.currentTime.toFixed(1), episode, playing: !video.paused, shown: live?.kind ?? null, full: !!document.fullscreenElement };
+  },
+  seek: (t) => { const at = t < 0 ? total + t : t; for (const [kind, w] of Object.entries(plan(episode))) if (w && at < w[1] && log.right[id(kind)]) returned.add(id(kind)); video.currentTime = at; },
+  pause: () => video.pause(),
+  play: () => video.play(),
+  move: () => { moved = performance.now(); },
+  go,
+  lang: (l) => { lang = l; player.key = undefined; },
+  trap: (name, on = true) => { set[name]?.remove(); if (on) stage.append(set[name] = traps[name]()); },
+  list: () => document.querySelector('#below').replaceChildren(...['Skip Beat! E1 - Opening act', 'Skip Intro (short film)'].map(card)),
+  full: () => stage.requestFullscreen().then(() => true, (e) => String(e)),
+  leave: () => document.exitFullscreen(),
+  hand: () => { if (!live) return false; log.manual[id(live.kind)] = true; byHand = true; live.el.click(); byHand = false; return true; },
+  // An ad: in a video of its own over the episode, or in place of the episode
+  ad: (own, seconds = 3) => {
+    const at = video.currentTime;
+    const button = make('button', { class: 'ytp-ad', ...(own ? {} : { 'data-testid': 'skip-ads-button' }) }, text('ad'));
+    const bare = make('button', { style: 'bottom:55%', class: 'corner' }, text('bare'));
+    const layer = make('div', { style: 'position:absolute;inset:0;background:#000' }, make('div', { class: 'corner' }, button), bare);
+    let other = video;
+    if (own) { video.pause(); other = make('video'); layer.prepend(other); }
+    adOn = true;
+    live = null;
+    stage.append(layer);
+    other.src = '/video.webm?ad';
+    other.play();
+    if (!own) player.box?.remove();
+    setTimeout(() => {
+      layer.remove();
+      adOn = false;
+      if (!own) { video.src = address(episode); video.currentTime = at; }
+      video.play();
+    }, seconds * 1000);
+  },
+};
+let adOn = false;
+
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = now - last;
+  last = now;
+  if (adOn) return;
+  const [kind] = windowAt(video.currentTime) || [null];
+  live = player.draw(kind, video.currentTime);
+  if (live && !video.paused && !video.seeking && !returned.has(id(live.kind))) log.offered[id(live.kind)] = (log.offered[id(live.kind)] || 0) + Math.min(dt, 200);
+  if (video.ended) go(episode + 1);
+}, 60);
+
+const page = player.build();
+if (q.get('frame')) { // the whole player in a frame of the same site
+  const f = make('iframe', { style: 'width:100%;height:100%;border:0', allow: 'autoplay; fullscreen' });
+  const inner = new URLSearchParams(location.search);
+  inner.delete('frame');
+  f.src = `${player.path(episode)}?${inner}`;
+  stage.append(f);
+  window.sim = { report: () => f.contentWindow.sim.report(), seek: (t) => f.contentWindow.sim.seek(t), move: () => f.contentWindow.sim.move() };
+} else {
+  stage.append(page);
+  window.sim = sim;
+  video.addEventListener('loadedmetadata', () => { total = Math.min(video.duration, 240); });
+  history.replaceState(null, '', player.path(episode) + location.search);
+  video.src = address(episode);
+  if (q.get('at')) video.currentTime = +q.get('at');
+  video.play().catch(() => {});
+}
+</script>

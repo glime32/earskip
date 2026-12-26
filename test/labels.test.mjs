@@ -11,10 +11,11 @@ const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta
 const labels = {
   intro: ['Skip Intro', 'SKIP INTRO', "Passer l'intro", 'Passer l’introduction', "Passer l'opening", "Passer le générique d'ouverture", 'Intro überspringen', 'Vorspann überspringen', 'Omitir intro', 'Saltar intro', 'Pular abertura', "Salta l'intro", 'Intro overslaan', 'Pomiń czołówkę', 'İntroyu Atla', 'AÇILIŞI ATLA', 'オープニングをスキップ', '오프닝 건너뛰기', '跳过片头', 'Skip opening credits', 'Skip Intro Skip Intro'],
   recap: ['Skip Recap', 'Passer le résumé', 'Passer le récap', 'Rückblick überspringen', 'Omitir resumen', 'Pular resumo', 'Salta riepilogo', 'あらすじをスキップ', 'Пропустить краткое содержание'],
-  credits: ['Skip Credits', 'Passer le générique de fin', "Passer l'ending", 'Abspann überspringen', 'Omitir créditos', 'Skip Outro'],
+  credits: ['Skip Credits', 'Passer le générique de fin', "Passer l'ending", 'Abspann überspringen', 'Omitir créditos', 'Skip Outro', 'Pomiń napisy'],
   theme: ['Passer le générique', 'Sauter le générique', 'Salta sigla', 'Jeneriği Atla'],
   skip: ['Skip', 'Passer', 'スキップ'],
-  never: ['Skip Ad', 'Skip Ads', "Passer l'annonce", 'Passer la pub', 'Werbung überspringen', 'Saltar anuncio', 'Skip ad and intro', 'Пропустить рекламу', '広告をスキップ', 'Skip Trailer', 'Passer la bande-annonce', 'Skip Preview', '次回予告をスキップ', 'Auto-skip intro', 'Automatically skip intros', 'Next episode', 'Épisode suivant', 'Nächste Folge in 5', 'Skip forward 10 seconds', 'Skip to next episode'],
+  never: ['Skip Ad', 'Skip Ads', "Passer l'annonce", 'Passer la pub', 'Werbung überspringen', 'Saltar anuncio', 'Skip ad and intro', 'Пропустить рекламу', '広告をスキップ', 'Skip Trailer', 'Passer la bande-annonce', 'Skip Preview', '次回予告をスキップ', 'Auto-skip intro', 'Automatically skip intros', 'Next episode', 'Épisode suivant', 'Nächste Folge in 5', 'Skip forward 10 seconds', 'Skip to next episode', 'Pomiń zajawkę', 'Skip Beat! E1 - Opening act', 'Skip and Loafer: Intro'],
+  unknown: ['Passer cette étape', 'Skip survey', 'Skip to content', 'Ignorer ce message'],
 };
 for (const [kind, list] of Object.entries(labels)) {
   test(kind, () => list.forEach((l) => assert.equal(kindOf(l), kind, l)));
