@@ -41,3 +41,9 @@ test('same messages in every language', () => {
   const keys = (l) => Object.keys(JSON.parse(readFileSync(new URL(`../_locales/${l}/messages.json`, import.meta.url)))).sort();
   assert.deepEqual(keys('fr'), keys('en'));
 });
+test('Chrome refuses a summary longer than 132 characters', () => {
+  for (const l of ['en', 'fr']) {
+    const { description } = JSON.parse(readFileSync(new URL(`../_locales/${l}/messages.json`, import.meta.url)));
+    assert.ok(description.message.length <= 132, `${l}: ${description.message.length}`);
+  }
+});
