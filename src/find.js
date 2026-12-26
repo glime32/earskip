@@ -1,56 +1,110 @@
-const SKIP = /\b(skip|passer|sauter|ignorer|überspringen|omitir|saltar|salta|pular|ignorar|overslaan|pomiń|hoppa över|atla)\b|スキップ|건너뛰기|跳过|跳過/i;
-const AD = /\b(ads?|pubs?|publicités?|annonces?|werbung|anzeigen?|anuncios?|anúncios?|pubblicità|reclame|reklam[ay]?)\b|広告|광고|广告|廣告/i;
-const KINDS = [
-  ['recap', /recap|résumé|récap|resumen|rückblick|riepilogo|riassunto|resumo|samenvatting|streszczenie|あらすじ|줄거리|前情/i],
-  ['credits', /credits|crédits|générique de fin|\bending\b|outro|abspann|créditos|titoli di coda|aftiteling|napisy|エンディング|크레딧|片尾/i],
-  ['intro', /intro|opening|générique|vorspann|cabecera|\bsigla\b|abertura|czołówk|オープニング|イントロ|오프닝|片头|片頭/i],
-];
+// Letters only, without accents: "Überspringen", "Pomiń" and "l’İntro" are found whatever the site writes.
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').normalize('NFC')
+  .replace(/ı/g, 'i').replace(/[^\p{L}\p{M}\d]+/gu, ' ');
 
-// \b ignores accented letters, so "Überspringen" and "pomiń" are tested with spaces around.
-const padded = (s) => ` ${s.toLowerCase()} `;
+// Write the words as they are on screen, between commas. "intro*" also finds "introduction", "spring…over" allows words in between.
+// Alphabets that put spaces between words match whole words, the others match anywhere.
+function words(list) {
+  const spaced = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
+  return new RegExp(list.trim().split(/\s*,\s*/).map((w) => {
+    const body = w.split('…').map((part) => part.split('*').map(plain).join('[^ ]*')).join(' .*');
+    return spaced.test(w) ? `(?<= )${body}(?= )` : body;
+  }).join('|'));
+}
+
+const SKIP = words(`skip, passer, sauter, ignorer, überspring*, omitir, saltar, salta, salteu, omet, pular, ignorar, overslaan, slaan…oor,
+  pomiń, hoppa över, hopp over, spring over, spring…over, ohita, atla, přeskoč*, preskoč*, preskak*, átugr*, kihagy*, sari, omite, praleisti,
+  jäta…vahele, sleppa, bỏ qua, lewati, langkau, παράλειψη, παράβλεψη, пропус*, прескач*,
+  スキップ, 飛ばす, 건너뛰기, 跳过, 跳過, 略過, ข้าม, تخط, דלג, דילוג, छोड़ें, स्किप`);
+
+// Never pressed, even next to "skip intro": ads, trailers, previews, and the switches that turn a site's own skipping on
+const NEVER = words(`ad, ads, advert*, commercial*, comercial*, sponsor*, pub, pubs, publicit*, annonce*, annonse*, werbung, anzeige*, anunci*,
+  pubblicit*, reclam*, reklam*, mainos*, hirdet*, διαφήμιση*, реклам*, quảng cáo, iklan, 広告, 광고, 广告, 廣告, إعلان, اعلان, פרסומ, โฆษณา, विज्ञापन,
+  trailer*, promo*, preview*, prévisualisation, aperçu, vorschau, adelanto, anteprima, prévia, zapowiedź, tanıtım*, 予告, 예고, 预告, 預告,
+  auto*, 自动, 自動, 자동`);
+
+// Other buttons that share a mark with "skip" on some sites
+const OTHER = words(`next, suivant*, nächst*, siguiente, próxim*, prossim*, volgende, neste, nästa, sonraki, następn*, следующ*, 次, 다음, 下一,
+  forward, backward, rewind, second*, sekund*, segund*, secondi, 秒, 초`);
+
+// In this order: "Skip opening credits" is an intro, "Générique de fin" is not.
+const KINDS = [
+  ['recap', words(`recap*, le résumé, passer résumé, resumen, resumo, rückblick, zusammenfassung, riepilogo, riassunto, samenvatting, terugblik, streszczenie,
+    podsumowanie, sammanfattning, sammendrag*, opsummering, kertaus, rekap*, összefoglaló*, rezumat*, özet*, ringkasan, tóm tắt, tóm lại, sažetak, povzetek,
+    santrauk*, περίληψη*, σύνοψη*, резюме, пересказ*, краткое содержание, в предыдущих, підсумок, короткий зміст,
+    あらすじ, これまで, 줄거리, 요약, 前情, 回顾, 回顧, ملخص, סיכום, תקציר, สรุป, रीकैप, सारांश`)],
+  ['intro', words(`opening credits, crédits d'ouverture, générique d'ouverture, générique de début, générique d'intro*, créditos iniciales, créditos de apertura`)],
+  ['credits', words(`credit*, générique de fin, générique final, ending, outro, endroll, abspann, titoli di coda, sigla finale, aftiteling, eindkrediet*,
+    napisy, eftertext*, rulletekst*, lopputekst*, titulky, odjavn*, napise, stáblist*, végefőcím*, genericul de final, kapanış*, subtitrus, titrai, kredi*,
+    τέλους, титр*, エンディング, クレジット, エンドロール, 엔딩, 크레딧, 片尾, 名單, نهاية, סיום, קרדיט, เครดิต, क्रेडिट, đoạn kết, phần kết`)],
+  ['intro', words(`intro*, opening, vorspann, cabecera, apertura, abertura, czołówk*, wstęp*, inledning*, forspann, åpning*, åbning*, alku*, úvod*, uvod*, znělk*,
+    bevezet*, főcím*, giriş*, açılış*, inleiding, inngangi, predstavitev, įžang*, εισαγωγή*, προλόγου, заставк*, вступ*, интро*, інтро*, въведение*,
+    giới thiệu, mở đầu, pembuka*, pengenalan, pengantar, オープニング, イントロ, 오프닝, 인트로, 片头, 片頭, 介紹, مقدم, פתיח, הקדמה,
+    อินโทร, บทนำ, ตอนต้น, इंट्रो, परिचय`)],
+  // The same word for the opening and for the end credits: the position in the episode decides.
+  ['theme', words('générique, sigla, jeneri*, genericul, špic*')],
+];
 
 function labelOf(el) {
   return `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.replace(/\s+/g, ' ').trim();
 }
 
-// "Skip intro" -> 'intro', "Skip ad" -> 'ad', "Settings" -> null
+// "Skip intro" -> 'intro', "Passer le générique" -> 'theme', "Skip" -> 'skip', "Skip ad" -> 'never', "Settings" -> null
 function kindOf(label) {
-  const s = padded(label);
-  if (AD.test(s)) return 'ad';
-  if (!SKIP.test(s) && !/ (überspringen|pomiń) /.test(s)) return null;
-  const kind = KINDS.find(([, words]) => words.test(s));
-  return kind ? kind[0] : null;
+  const s = ` ${plain(label)} `;
+  if (NEVER.test(s)) return 'never';
+  const skip = SKIP.test(s);
+  const kind = skip && KINDS.find(([, list]) => list.test(s));
+  if (kind) return kind[0];
+  if (OTHER.test(s)) return 'never';
+  return skip ? 'skip' : null;
 }
 
-function all(root, selector, shadow) {
-  const found = [...root.querySelectorAll(selector)];
-  if (shadow) {
-    for (const el of root.querySelectorAll('*')) if (el.shadowRoot) found.push(...all(el.shadowRoot, selector, true));
-  }
-  return found;
+// The page, and the shadow roots inside it: Disney+ puts its button in there.
+function rootsOf(root) {
+  const roots = [root];
+  for (const el of root.querySelectorAll('*')) if (el.shadowRoot) roots.push(...rootsOf(el.shadowRoot));
+  return roots;
 }
 
-const visible = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getClientRects().length > 0;
+const all = (roots, selector) => roots.flatMap((root) => [...root.querySelectorAll(selector)]);
+
+// A menu entry or a switch can say "skip intro" too, but it is a setting.
+const SETTING = '[role]:not([role="button"]), [aria-checked], [aria-pressed], [aria-haspopup], [aria-hidden="true"], [aria-disabled="true"], :disabled';
+const ready = (el) => !el.matches(SETTING) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getClientRects().length > 0;
+
+// Players draw the button over the picture, or on the black bars around it. An episode of "Skip Beat!" in a list is not over the picture.
+function over(video, el) {
+  const v = video.getBoundingClientRect();
+  const b = el.getBoundingClientRect();
+  const x = (b.left + b.right) / 2;
+  const y = (b.top + b.bottom) / 2;
+  return x > v.left - v.width / 5 && x < v.right + v.width / 5 && y > v.top - v.height / 5 && y < v.bottom + v.height / 5;
+}
 
 // The skip button on screen, or null: { button, kind }
-function findSkip(site, root) {
-  for (const [kind, selector] of Object.entries(site.buttons)) {
-    for (const el of all(root, selector, site.shadow)) {
+function findSkip(site, roots, video) {
+  const guess = video.currentTime > video.duration / 2 ? 'credits' : 'intro';
+  for (const [mark, selector] of Object.entries(site.buttons)) {
+    for (const el of all(roots, selector)) {
       const button = el.closest('button, [role="button"]') || el;
       const said = kindOf(labelOf(button));
-      if (said !== 'ad' && visible(button)) return { button, kind: said || kind };
+      if (said === 'never' || !button.click || !ready(button)) continue;
+      if (['intro', 'recap', 'credits'].includes(said)) return { button, kind: said };
+      return { button, kind: mark === 'any' ? guess : mark };
     }
   }
-  for (const button of all(root, 'button, [role="button"]', site.shadow)) {
+  for (const button of all(roots, 'button, [role="button"]')) {
     const label = labelOf(button);
     if (!label || label.length > 80) continue;
-    const kind = kindOf(label);
-    if (kind && kind !== 'ad' && visible(button)) return { button, kind };
+    const said = kindOf(label);
+    if (!said || said === 'never' || said === 'skip' || !ready(button) || !over(video, button)) continue;
+    return { button, kind: said === 'theme' ? guess : said };
   }
   return null;
 }
 
-function playingVideo(site, root) {
+function playingVideo(roots) {
   const size = (v) => v.clientWidth * v.clientHeight;
-  return all(root, 'video', site.shadow).filter((v) => !v.paused && v.currentTime > 0).sort((a, b) => size(b) - size(a))[0];
+  return all(roots, 'video').filter((v) => !v.paused && v.currentTime > 0).sort((a, b) => size(b) - size(a))[0];
 }

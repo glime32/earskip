@@ -24,12 +24,14 @@
         "*://www.crunchyroll.com/*",
         "*://static.crunchyroll.com/*",
         "*://animationdigitalnetwork.com/*",
-        "*://play.max.com/*",
+        "*://www.canalplus.com/*",
         "*://play.hbomax.com/*",
+        "*://www.hbomax.com/*",
         "*://tv.apple.com/*",
         "*://www.paramountplus.com/*",
         "*://www.hulu.com/*",
-        "*://www.peacocktv.com/*"
+        "*://www.peacocktv.com/*",
+        "*://app.plex.tv/*"
       ],
       "js": ["src/sites.js", "src/find.js", "src/content.js"],
       "all_frames": true,

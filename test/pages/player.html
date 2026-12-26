@@ -1,24 +1,28 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Fake player</title>
-<style>body{margin:0;background:#222;color:#fff}video{width:640px;height:360px}</style>
+<style>body{margin:0;background:#222;color:#fff}#stage{position:relative;width:640px;height:360px}video{width:100%;height:100%}.over{position:absolute;right:20px;bottom:60px}</style>
 <div id="stage"><video src="/video.webm?1" muted autoplay></video></div>
 <button aria-label="Next episode">Next</button><button>Settings</button>
+<div id="below" style="margin-top:300px"></div>
 <script>
-// The address says what to show: ?html=<button>&from=2&to=60&shadow=1&needs=pointer
+// The address says what to show: ?html=<button>&from=2&to=60&shadow=1&needs=pointer&below=1
 const q = new URLSearchParams(location.search);
 const video = document.querySelector('video');
 const from = +(q.get('from') ?? 2), to = +(q.get('to') ?? 60);
-window.log = { presses: 0, times: [] };
-let host = document.querySelector('#stage');
-if (q.get('shadow')) { const outer = document.createElement('div'); host.append(outer); host = outer.attachShadow({ mode: 'open' }); }
+window.log = { presses: 0, times: [], toasts: [] };
+let host = document.querySelector(q.get('below') ? '#below' : '#stage');
+// Disney+: <skip-overlay> and, inside its shadow root, <skip-button>, which has one of its own
+if (q.get('shadow')) for (const name of ['skip-overlay', 'skip-button']) { const el = document.createElement(name); host.append(el); host = el.attachShadow({ mode: 'open' }); }
 const holder = document.createElement('div');
+if (!q.get('below')) holder.style.cssText = 'position:absolute;right:20px;bottom:60px';
 holder.innerHTML = q.get('html');
 if (q.get('hidden')) holder.style.opacity = 0;
-const press = () => { log.presses++; log.times.push(+video.currentTime.toFixed(1)); video.currentTime = to + 1; };
+const press = () => { log.presses++; log.times.push(+video.currentTime.toFixed(1)); if (!q.get('broken')) video.currentTime = to + 1; };
 let armed = q.get('needs') !== 'pointer';
 holder.addEventListener('pointerdown', () => { armed = true; });
 holder.addEventListener('click', () => { log.clicks = (log.clicks || 0) + 1; if (armed) press(); });
+new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.getAttribute?.('role') === 'status') log.toasts.push(n.textContent); }))).observe(document.body, { childList: true });
 setInterval(() => {
   const show = video.currentTime >= from && video.currentTime < to;
   if (show && !holder.isConnected) host.append(holder);
