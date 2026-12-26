@@ -43,7 +43,7 @@ skip intro, skip opening, skip recap, skip credits, anime opening, autoplay epis
 
 ## Note for the reviewer
 
-The extension only acts on the sites listed in `manifest.json`, and all of them need a paid account. To see it work without one, open https://glime32.github.io/earskip/ : the player at the top of that page runs the same three files (`src/sites.js`, `src/find.js`, `src/content.js`). The page plays a clip, shows a “Skip intro” button and the code presses it. The switch named “Earskip” under the player turns it off, for comparison.
+The extension only acts on the sites listed in `manifest.json`, and all of them need an account. To see it work without one, open https://glime32.github.io/earskip/ : the player at the top of that page runs the same three files (`src/sites.js`, `src/find.js`, `src/content.js`). The page plays a clip, shows a “Skip intro” button and the code presses it. The switch named “Earskip” under the player turns it off, for comparison.
 
 - Host access: one entry per supported site, to find the button and the playing video.
 - `storage`: five on/off settings, kept on the device.

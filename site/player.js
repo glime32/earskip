@@ -15,6 +15,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // What the extension expects from the browser.
 const listeners = [];
 window.chrome = {
+  runtime: { id: 'demo' },
   storage: {
     local: { get: async (options) => ({ ...options, toast: false }) },
     onChanged: { addListener: (f) => listeners.push(f) },

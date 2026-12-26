@@ -1,29 +1,43 @@
 // node test/browsers.mjs firefox|edge|chromium [path]
 // Runs the extension in a real, invisible browser. Every address leads to test/pages: nothing goes out to the network.
-// ONLY=sites, ONLY=marks or ONLY=rules runs one third of it; the three can run at the same time.
+// ONLY=sites, marks, rules or page (the demo of the site) runs one part of it; they can all run at the same time.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:https';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join, normalize } from 'node:path';
 
 const [kind = 'firefox', given] = process.argv.slice(2);
 const root = join(import.meta.dirname, '..');
 const work = mkdtempSync(join(tmpdir(), 'earskip-'));
 const part = (name) => (process.env.ONLY ?? name) === name;
+const home = 'glime32.github.io';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-subj', '/CN=test', '-keyout', `${work}/key`, '-out', `${work}/cert`], { stdio: 'ignore' });
 const video = readFileSync(join(root, 'test/pages/video.webm'));
 const site = createServer({ key: readFileSync(`${work}/key`), cert: readFileSync(`${work}/cert`) }, (req, res) => {
+  if (req.headers.host === home) return sendPage(req, res);
   if (!req.url.startsWith('/video.webm')) return res.setHeader('content-type', 'text/html').end(readFileSync(join(root, 'test/pages/player.html')));
-  const [, a, b] = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '') || [0, 0, ''];
-  const end = b ? +b : video.length - 1;
-  res.writeHead(req.headers.range ? 206 : 200, { 'content-type': 'video/webm', 'accept-ranges': 'bytes', 'content-length': end - a + 1, ...(req.headers.range && { 'content-range': `bytes ${a}-${end}/${video.length}` }) });
-  res.end(video.subarray(+a, end + 1));
+  send(req, res, video, 'video/webm');
 }).listen(0, '127.0.0.1');
+function send(req, res, data, type) {
+  const [, a, b] = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '') || [0, 0, ''];
+  const end = b ? +b : data.length - 1;
+  res.writeHead(req.headers.range ? 206 : 200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': end - a + 1, ...(req.headers.range && { 'content-range': `bytes ${a}-${end}/${data.length}` }) });
+  res.end(data.subarray(+a, end + 1));
+}
+function sendPage(req, res) {
+  const path = normalize(new URL(req.url, `https://${home}`).pathname).replace('/earskip/', '/').replace(/\/$/, '/index.html');
+  const type = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webm': 'video/webm', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' }[extname(path)] || 'application/octet-stream';
+  try {
+    send(req, res, readFileSync(join(root, path.startsWith('/src/') ? '' : 'site', path)), type);
+  } catch {
+    res.writeHead(404).end();
+  }
+}
 const proxy = http.createServer((_, res) => res.writeHead(403).end()).on('connect', (_, socket) => {
   const up = net.connect(site.address().port, '127.0.0.1', () => { socket.write('HTTP/1.1 200 OK\r\n\r\n'); up.pipe(socket).pipe(up); });
   up.on('error', () => socket.destroy());
@@ -210,6 +224,28 @@ async function rules() {
   check('intros switched off in the popup', !s.clicks && s.now > 2, s);
 }
 
+// The demo of the site, played by the extension's own files.
+async function page() {
+  const see = () => b.run('({ now: document.querySelector("video").currentTime, line: document.querySelector(".line.on")?.dataset.line, sites: document.querySelector(".names").textContent, stores: document.querySelectorAll("#get li").length })');
+  const wantPage = async (test, ms) => { let s; for (const end = Date.now() + ms; Date.now() < end; await wait(100)) { s = await see(); if (test(s)) break; } return s; };
+  for (const path of ['/earskip/', '/earskip/fr/']) {
+    await b.goto(`https://${home}${path}`);
+    await wait(500);
+    await b.run('document.querySelector("[data-demo=opening]").click()');
+    const s = await wantPage((x) => x.now >= 19.5, 12000);
+    check(`${path}: the demo presses`, s.now >= 19.5 && s.now < 22 && s.line === 'pressed' && s.sites.includes('ADN') && s.stores === 3, s);
+  }
+  await b.run('document.querySelector("[data-demo=back]").click()');
+  await wantPage((x) => x.now < 10, 3000);
+  let s = await wantPage((x) => x.now > 12.5, 6000);
+  check('the demo lets the opening play after going back', s.now > 12.5 && s.now < 15 && s.line === 'back', s);
+  await b.run('document.querySelector("[data-do=earskip]").click()');
+  await wantPage((x) => x.now < 9, 3000);
+  s = await wantPage((x) => x.now > 12.5, 9000);
+  check('the demo waits when switched off', s.now > 12.5 && s.now < 15 && s.line === 'off', s);
+  if (process.env.SHOT) await b.shot(process.env.SHOT);
+}
+
 try {
   b = await (kind === 'firefox' ? firefox() : chromium());
   console.log(b.version);
@@ -225,6 +261,7 @@ try {
     check(`${name}, all marks gone`, s.presses === 1 && s.now > 60, s);
   }
   if (part('rules')) await rules();
+  if (part('page')) await page();
 } catch (e) {
   failed++;
   console.log('FAILED', e);

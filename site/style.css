@@ -121,14 +121,19 @@ footer a { color: inherit; }
   #where .names { margin-top: -.35rem; }
 }
 
+@media (min-width: 48rem) and (max-height: 50rem) {
+  main > .get { flex-direction: row; top: 1.25rem; min-width: 0; }
+}
+
 @media (max-width: 47.9rem) {
   body { font-size: 1.125rem; }
   .wide { display: none !important; }
   .player { height: auto; min-height: 0; }
   .screen { flex: none; height: min(118vw, 62svh); }
   .line { bottom: 3.4rem; }
-  .controls { height: 3.8rem; gap: .35rem; }
+  .controls { height: 3.8rem; gap: .2rem; }
   .time { font-size: 1rem; }
+  .controls .switch { gap: .4rem; font-size: 1rem; }
   main > .get { position: static; flex-flow: row wrap; gap: 0 1.6rem; padding: .3rem var(--side) .6rem; }
   main > .get li:first-child { flex: 1 0 100%; }
   main > .get span { padding-inline: 0; }

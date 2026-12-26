@@ -30,7 +30,7 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 | Peacock | works | not checked yet |
 | Plex | works | not checked yet |
 
-"Simulated player" is a test page that imitates the site's button, run in real Firefox and Edge. Live sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
+What was tried on each one, and what its terms say: [docs/players](docs/players/README.md). "Simulated player" is a test page that imitates the site's button, run in real Firefox and Edge. Live sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
 
 Some streaming sites forbid tools like this one in their terms. Earskip only presses a button they already show, and it is up to you to use it there or not.
 
