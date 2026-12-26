@@ -15,10 +15,10 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 
 ## Sites
 
-| Site | Fake player | Real site |
+| Site | Simulated player | Live site |
 |---|---|---|
 | Netflix | works | not checked yet |
-| Prime Video | works | not checked yet |
+| Prime Video | works, and on recorded pages | not checked yet |
 | Disney+ | works | not checked yet |
 | Crunchyroll | works | not checked yet |
 | ADN | works | not checked yet |
@@ -30,9 +30,9 @@ There is nothing to set up. When the site shows its Skip button, Earskip presses
 | Peacock | works | not checked yet |
 | Plex | works | not checked yet |
 
-"Fake player" is a test page that imitates the site's button, run in real Firefox and Edge. Real sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
+"Simulated player" is a test page that imitates the site's button, run in real Firefox and Edge. Live sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
 
-Some of these services forbid this kind of tool in their terms of use. Read yours, then decide.
+Some streaming sites forbid tools like this one in their terms. Earskip only presses a button they already show, and it is up to you to use it there or not.
 
 ## Install
 

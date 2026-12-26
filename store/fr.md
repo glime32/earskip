@@ -22,9 +22,9 @@ Ce qu'elle ne fait pas
 
 Sites : Netflix, Prime Video, Disney+, Crunchyroll, ADN, Canal+, HBO Max, Apple TV, Paramount+, Hulu, Peacock et Plex.
 
-Chacun passe nos essais sur une copie de son bouton. Tous n'ont pas été vérifiés sur le vrai site, parce qu'il faut un abonnement. La liste du README dit lesquels l'ont été. Si un bouton reste à l'écran, dis-nous ce qui est écrit dessus : https://github.com/glime32/earskip/issues
+Ils sont essayés sur des lecteurs simulés, et pour Prime Video sur des pages enregistrées. Rien n'a encore été vu sur un vrai site en direct, parce qu'il faut un abonnement. Le README est tenu à jour. Si un bouton reste à l'écran, dis-nous ce qui est écrit dessus : https://github.com/glime32/earskip/issues
 
-Certains de ces services interdisent ce genre d'outil dans leurs conditions d'utilisation. Lis les tiennes, puis décide.
+Certains sites de streaming interdisent ce genre d'outil dans leurs conditions. Earskip appuie seulement sur un bouton qu'ils affichent déjà, et c'est à toi de choisir si tu l'utilises chez eux.
 
 Le code est ouvert, sous licence MIT. Earskip n'a aucun lien avec ces services, et leurs noms appartiennent à leurs propriétaires.
 

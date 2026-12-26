@@ -17,9 +17,9 @@ Il n'y a rien à régler. Quand le site montre son bouton « Passer », Earskip 
 
 Netflix, Prime Video, Disney+, Crunchyroll, ADN, Canal+, HBO Max, Apple TV, Paramount+, Hulu, Peacock et Plex.
 
-Tous passent l'essai sur un faux lecteur qui imite leur bouton, dans de vrais Firefox et Edge. Aucun n'a encore été vérifié sur le vrai site, parce qu'il faut un abonnement. Si tu en as un, regarde un épisode et [dis-nous si ça marche](CONTRIBUTING.md).
+Tous passent l'essai sur un lecteur simulé qui imite leur bouton, dans de vrais Firefox et Edge ; Prime Video a aussi été rejoué sur des pages enregistrées. Aucun n'a encore été vérifié sur le vrai site en direct, parce qu'il faut un abonnement. Si tu en as un, regarde un épisode et [dis-nous si ça marche](CONTRIBUTING.md).
 
-Certains de ces services interdisent ce genre d'outil dans leurs conditions d'utilisation. Lis les tiennes, puis décide.
+Certains sites de streaming interdisent ce genre d'outil dans leurs conditions. Earskip appuie seulement sur un bouton qu'ils affichent déjà, et c'est à toi de choisir si tu l'utilises chez eux.
 
 ## Installer
 
