@@ -8,8 +8,8 @@
     for (const [key, { newValue }] of Object.entries(changes)) if (key in options) options[key] = newValue ?? true;
   });
 
-  let episode = '';
-  let presses = {}; // by kind, for this episode: { count, at, time, done }
+  let episode = {};
+  let presses = {}; // by kind, for this episode: { count, at, time, done, told }
 
   function toast(kind) {
     if (!options.toast) return;
@@ -31,40 +31,46 @@
     button.click();
   }
 
+  const since = (p) => (performance.now() - p.at) / 1000;
+
   function look() {
+    // The extension was updated or removed: the new copy, if any, starts with the next page.
+    if (!chrome.runtime?.id) return clearInterval(timer);
     if (!options.on) return;
-    const video = playingVideo(site, document);
+    const roots = rootsOf(document);
+    const video = playingVideo(roots);
     if (!video) return;
 
     // Prime Video keeps the same address from one episode to the next, hence the source and the duration.
-    const now = `${location.pathname} ${video.currentSrc} ${Math.round(video.duration)}`;
-    if (now !== episode) {
-      episode = now;
+    // The duration of a stream moves a little while it loads.
+    const { pathname: path } = location;
+    const { currentSrc: src, duration } = video;
+    if (path !== episode.path || src !== episode.src || Math.abs(duration - episode.duration) > 5) {
+      // Skipping the credits leads to the next episode. After an intro, another video is more likely an ad.
+      const { credits } = presses;
+      if (credits && !credits.told && since(credits) < 10) toast('credits');
+      episode = { path, src, duration };
       presses = {};
     }
 
-    const found = findSkip(site, document);
-    if (!found) {
-      for (const p of Object.values(presses)) p.done = true;
-      return;
+    const found = findSkip(site, roots, video);
+    for (const [kind, p] of Object.entries(presses)) {
+      if (found?.kind !== kind) p.done = true;
+      if (p.told) continue;
+      const moved = video.currentTime - p.time > since(p) * video.playbackRate + 3;
+      if (moved) toast(kind);
+      if (moved || since(p) > 10) p.told = p.done = true;
     }
-    if (!options[found.kind]) return;
+    if (!found || !options[found.kind]) return;
 
     // One success per kind and per episode: whoever goes back to watch the opening gets to watch it.
-    const p = (presses[found.kind] ??= { count: 0, at: 0, time: 0, done: false });
-    if (p.done) return;
-    if (p.count) {
-      const elapsed = (performance.now() - p.at) / 1000;
-      const jumped = Math.abs(video.currentTime - p.time - elapsed * video.playbackRate) > 3;
-      if (jumped || p.count === 3) p.done = true;
-      if (p.done || elapsed < 1.5) return;
-    }
+    const p = (presses[found.kind] ??= { count: 0, at: 0, time: 0, done: false, told: false });
+    if (p.done || p.count === 3 || (p.count && since(p) < 1.5)) return;
     p.count += 1;
     p.at = performance.now();
     p.time = video.currentTime;
     press(found.button, p.count > 1);
-    if (p.count === 1) toast(found.kind);
   }
 
-  setInterval(look, 400);
+  const timer = setInterval(look, 400);
 })();
