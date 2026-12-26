@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fake player</title>
+<style>body{margin:0;background:#222;color:#fff}video{width:640px;height:360px}</style>
+<div id="stage"><video src="/video.webm?1" muted autoplay></video></div>
+<button aria-label="Next episode">Next</button><button>Settings</button>
+<script>
+// The address says what to show: ?html=<button>&from=2&to=60&shadow=1&needs=pointer
+const q = new URLSearchParams(location.search);
+const video = document.querySelector('video');
+const from = +(q.get('from') ?? 2), to = +(q.get('to') ?? 60);
+window.log = { presses: 0, times: [] };
+let host = document.querySelector('#stage');
+if (q.get('shadow')) { const outer = document.createElement('div'); host.append(outer); host = outer.attachShadow({ mode: 'open' }); }
+const holder = document.createElement('div');
+holder.innerHTML = q.get('html');
+if (q.get('hidden')) holder.style.opacity = 0;
+const press = () => { log.presses++; log.times.push(+video.currentTime.toFixed(1)); video.currentTime = to + 1; };
+let armed = q.get('needs') !== 'pointer';
+holder.addEventListener('pointerdown', () => { armed = true; });
+holder.addEventListener('click', () => { log.clicks = (log.clicks || 0) + 1; if (armed) press(); });
+setInterval(() => {
+  const show = video.currentTime >= from && video.currentTime < to;
+  if (show && !holder.isConnected) host.append(holder);
+  if (!show && holder.isConnected) holder.remove();
+}, 50);
+video.currentTime = Math.max(0, from - 0.5);
+video.play();
+</script>
