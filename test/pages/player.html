@@ -6,7 +6,7 @@
 <button aria-label="Next episode">Next</button><button>Settings</button>
 <div id="below" style="margin-top:300px"></div>
 <script>
-// The address says what to show: ?html=<button>&from=2&to=60&shadow=1&needs=pointer&below=1
+// The address says what to show: ?html=<button>&from=2&to=60&shadow=1&needs=pointer&below=1&broken=1&next=1
 const q = new URLSearchParams(location.search);
 const video = document.querySelector('video');
 const from = +(q.get('from') ?? 2), to = +(q.get('to') ?? 60);
@@ -18,7 +18,11 @@ const holder = document.createElement('div');
 if (!q.get('below')) holder.style.cssText = 'position:absolute;right:20px;bottom:60px';
 holder.innerHTML = q.get('html');
 if (q.get('hidden')) holder.style.opacity = 0;
-const press = () => { log.presses++; log.times.push(+video.currentTime.toFixed(1)); if (!q.get('broken')) video.currentTime = to + 1; };
+const press = () => {
+  log.presses++;
+  log.times.push(+video.currentTime.toFixed(1));
+  if (q.get('next')) { video.src = '/video.webm?2'; video.play(); } else if (!q.get('broken')) video.currentTime = to + 1;
+};
 let armed = q.get('needs') !== 'pointer';
 holder.addEventListener('pointerdown', () => { armed = true; });
 holder.addEventListener('click', () => { log.clicks = (log.clicks || 0) + 1; if (armed) press(); });

@@ -161,6 +161,16 @@ async function rules() {
   s = await until((x) => x.presses === 2);
   check('next episode is skipped again', s.presses === 2, s);
 
+  await watch(button('Skip Credits'), { next: 1 });
+  s = await until((x) => x.toasts.length);
+  check('credits that lead to the next episode are announced there', s.presses === 1 && s.toasts.length === 1 && said.credits.test(s.toasts[0]), s);
+
+  await watch(button('Skip Intro'), { broken: 1 });
+  await until((x) => x.presses);
+  await b.run('(() => { const v = document.querySelector("video"); v.src = "/video.webm?ad"; v.currentTime = 70; return v.play() })()');
+  await wait(1500);
+  s = await state();
+  check('an ad after a button that does nothing: no "skipped"', s.presses && s.now > 70 && !s.toasts.length, s);
 
   await watch(button('Skip Intro'), { needs: 'pointer' });
   s = await until((x) => x.presses);

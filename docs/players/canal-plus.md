@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Address | `www.canalplus.com` |
-| Marks | `binder-skip-buttons` in the `id` |
+| Marks | None. One extension reports `binder-skip-buttons` in the `id`, which is not enough to trust it; the text decides. |
 | Seen by | Canal+ Skipper (July 2026), one source only |
 | Tried | On a copy of the button, in Firefox 162 and Edge 159. Not on the real site: it needs an account. |
 

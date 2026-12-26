@@ -19,7 +19,7 @@ One page per player: its button, what its terms say, and what has been tried.
 
 "A copy" is a page we wrote, with the button as other extensions and their bug reports show it. It proves that Earskip finds and presses that button. It does not prove that the site still has it.
 
-Earskip presses a button that the site shows to everybody. It reads no video, downloads nothing and touches no protection. Several terms above are still broad enough to cover it. If that worries you, do not use it on that site.
+Some streaming sites forbid tools like this one in their terms. Earskip only presses a button they already show, and it is up to you to use it there or not.
 
 ## Check a real one, in two minutes
 
@@ -30,6 +30,10 @@ Earskip presses a button that the site shows to everybody. It reads no video, do
 1. The text still says "Skip intro", in any of about 35 languages: nothing to do. The tests check this with all marks removed.
 2. The text is new: add it in `src/find.js` and in `test/labels.test.mjs`.
 3. The button has no text any more: add its mark in `src/sites.js`, and a copy of the button in `test/browsers.mjs`.
+
+## Known limit
+
+Some sites play an ad in place of the episode, in the same player. Earskip then forgets what it did in that episode: go back to the opening after the ad, and it is skipped again.
 
 ## Not in the list
 

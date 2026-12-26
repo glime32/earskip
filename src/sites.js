@@ -30,7 +30,7 @@ const SITES = [
   {
     name: 'Canal+',
     host: /(^|\.)canalplus\.com$/,
-    buttons: { any: 'button[id*="binder-skip-buttons"]' },
+    buttons: {},
   },
   {
     name: 'HBO Max',

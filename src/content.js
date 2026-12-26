@@ -46,7 +46,9 @@
     const { pathname: path } = location;
     const { currentSrc: src, duration } = video;
     if (path !== episode.path || src !== episode.src || Math.abs(duration - episode.duration) > 5) {
-      for (const [kind, p] of Object.entries(presses)) if (!p.told && since(p) < 10) toast(kind); // skipping the credits led here
+      // Skipping the credits leads to the next episode. After an intro, another video is more likely an ad.
+      const { credits } = presses;
+      if (credits && !credits.told && since(credits) < 10) toast('credits');
       episode = { path, src, duration };
       presses = {};
     }
