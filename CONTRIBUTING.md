@@ -15,6 +15,10 @@ There is nothing to build. Clone the repository and load it:
 
 **Add a site.** One entry in `src/sites.js`, its address in `manifest.json`, and a line in the `sites` list of `test/browsers.mjs`.
 
+**Improve the site.** It is in `site/`: two hand-written pages, one style sheet, one script. `sh tools/site.sh && node tools/serve.mjs` shows it on your computer. The demo player runs the real files of `src/`, so a change there shows up on the page.
+
+**Translate the site.** Copy `site/fr/` to `site/<your language>/`, translate the texts, and add a link to it in the header of each page.
+
 ## What we accept
 
 - Only services that hold the rights to what they stream. Unlicensed sites are refused, in the code as well as in the issues.

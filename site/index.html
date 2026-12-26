@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'">
+<title>Earskip: presses “Skip intro” for you</title>
+<meta name="description" content="A small free extension that presses the “Skip intro”, “Skip recap” and “Skip credits” buttons for you on ten streaming sites. Open source, no account, no tracking.">
+<meta property="og:title" content="You know this song. Earskip presses “Skip intro”.">
+<meta property="og:description" content="A small free extension for ten streaming sites. Open source, no account, no tracking.">
+<meta property="og:image" content="https://glime32.github.io/earskip/media/card-en.jpg">
+<meta property="og:url" content="https://glime32.github.io/earskip/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://glime32.github.io/earskip/">
+<link rel="alternate" hreflang="en" href="https://glime32.github.io/earskip/">
+<link rel="alternate" hreflang="fr" href="https://glime32.github.io/earskip/fr/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="src/sites.js" defer></script>
+<script src="src/find.js" defer></script>
+<script src="player.js" defer></script>
+<script src="src/content.js" defer></script>
+</head>
+<body>
+<a class="jump" href="#get">Skip the player</a>
+<header>
+<strong>Earskip</strong>
+<nav>
+<a class="wide" href="#where">Sites</a>
+<a class="wide" href="#asks">Privacy</a>
+<a href="https://github.com/glime32/earskip">Source code</a>
+<a href="fr/" lang="fr" hreflang="fr">Français</a>
+</nav>
+</header>
+
+<main>
+<section class="player" aria-label="Demo player">
+<div class="screen">
+<video poster="media/sky.webp" width="1280" height="720" preload="none" muted playsinline controls>
+<source src="media/episode.webm" type='video/webm; codecs="av01.0.05M.08, opus"'>
+<source src="media/episode.mp4" type="video/mp4">
+</video>
+<p class="toast" aria-hidden="true">Intro skipped</p>
+<h1 class="line on" data-line="title">You know this song.<br><i>Earskip presses “Skip intro”.</i></h1>
+<p class="line" data-line="episode" aria-hidden="true">The episode starts.<br>It touches nothing.</p>
+<p class="line" data-line="opening" aria-hidden="true">The opening starts.</p>
+<p class="line" data-line="pressed" aria-hidden="true"><i>Earskip pressed “Skip intro”.</i></p>
+<p class="line" data-line="you" aria-hidden="true">This time, you pressed it.</p>
+<p class="line" data-line="again" aria-hidden="true">Want to hear it? Go back.<br><i>It will let it play.</i></p>
+<p class="line" data-line="back" aria-hidden="true">You went back.<br><i>It lets the opening play.</i></p>
+<p class="line" data-line="off" aria-hidden="true">Without Earskip,<br>the button waits for you.</p>
+<button class="skip" type="button" hidden>Skip intro</button>
+</div>
+<div class="bar" hidden>
+<div class="track">
+<svg class="arc" aria-hidden="true"><path pathLength="1"/><path/></svg>
+<span class="intro"></span><span class="played"></span><span class="head"></span>
+<input type="range" min="0" max="28.66" step="0.01" value="0" aria-label="Position in the episode">
+</div>
+<div class="controls">
+<button type="button" data-do="play" aria-label="Play" data-other="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M5 3L21 12L5 21Z"/><path class="b" d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg></button>
+<button type="button" data-do="sound" aria-label="Turn sound on" data-other="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H7L13 4V20L7 15H2Z"/><path class="a line-art" d="M16 9L22 15M22 9L16 15"/><path class="b line-art" d="M16.5 8.5Q19 12 16.5 15.5M19.5 6Q23.5 12 19.5 18"/></svg></button>
+<span class="time" role="timer" aria-label="Time">0:00 / 0:28</span>
+<button class="switch" type="button" data-do="earskip" role="switch" aria-checked="true">Earskip</button>
+<button class="switch wide" type="button" data-do="lines" role="switch" aria-checked="true">Subtitles</button>
+<button type="button" data-do="full" aria-label="Full screen" data-other="Leave full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="line-art" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+</div>
+</section>
+
+<ul class="get" id="get" aria-label="Install Earskip">
+<li><a href="https://addons.mozilla.org/firefox/addon/earskip/">Add to Firefox</a></li>
+<li><span>Edge, soon</span></li>
+<li><span>Chrome, soon</span></li>
+</ul>
+
+<p class="credit"><a href="https://opencontent.netflix.com">“Sol Levante”</a> (2020) by Akira Saitoh, Production I.G, Netflix. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Excerpts re-edited, colours brightened. The film has no opening: the volcano plays the part.</p>
+
+<section id="what">
+<h2>What it does</h2>
+<dl class="cues">
+<div><dt><button type="button" data-demo="opening" aria-label="Show me, from 0:06">0:09</button></dt><dd><b>Opening</b></dd><dd>The site shows its own Skip button. Earskip presses it.</dd></div>
+<div><dt><button type="button" data-demo="back" aria-label="Show me going back">0:09 again</button></dt><dd><b>You go back</b></dd><dd>You want to hear this one. It lets the opening play.</dd></div>
+<div><dt>Any time</dt><dd><b>Recaps, credits</b></dd><dd>Same thing. You can turn each kind off.</dd></div>
+<div><dt>Never</dt><dd><b>Ads</b></dd><dd>It does not touch them, even when they can be skipped.</dd></div>
+<div><dt>In doubt</dt><dd><b>It waits</b></dd><dd>Missing a button is better than skipping a scene.</dd></div>
+</dl>
+</section>
+
+<section id="where">
+<h2>Where it works</h2>
+<div>
+<p class="names">Netflix, Prime Video, Disney+, Crunchyroll, ADN, Max, Apple TV, Paramount+, Hulu, Peacock</p>
+<p>All ten pass the test on a copy of their button, in real browsers. None has been checked on the real site yet, because that takes a subscription. If you have one, watch an episode and <a href="https://github.com/glime32/earskip/issues/new/choose">tell us what happened</a>.</p>
+</div>
+</section>
+
+<section id="asks">
+<h2>What it asks for</h2>
+<div>
+<p>Access to those sites, and to no other page you visit.</p>
+<p>It sends nothing: no account, no analytics, no server. Five on/off settings stay in your browser, and they go away with it. <a href="https://github.com/glime32/earskip/blob/main/PRIVACY.md">Privacy, in full</a>.</p>
+</div>
+</section>
+
+<section id="code">
+<h2>How it is made</h2>
+<div>
+<p>Fewer than 300 lines of JavaScript, MIT license, nothing to build. The player at the top of this page runs those same files.</p>
+<p>Three ways to help: check a site you subscribe to, add the words of your language, add a service that holds its rights. <a href="https://github.com/glime32/earskip/blob/main/CONTRIBUTING.md">Start here</a>.</p>
+<p>Why “ear”? The plan is to recognise an opening by its music, for players that have no Skip button. Version 1 does not do that.</p>
+</div>
+</section>
+<section id="install">
+<h2>Install it</h2>
+<div>
+<ul class="get">
+<li><a href="https://addons.mozilla.org/firefox/addon/earskip/">Add to Firefox</a></li>
+<li><span>Edge, soon</span></li>
+<li><span>Chrome, soon</span></li>
+</ul>
+<p>Free, on a computer. Firefox 140 or later.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<p>Made by <a href="https://github.com/glime32">glime32</a>, with the help of an AI. Not affiliated with any service named here. Their names belong to their owners.</p>
+</footer>
+</body>
+</html>

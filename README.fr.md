@@ -2,7 +2,9 @@
 
 Appuie à ta place sur « Passer l'intro », « Passer le résumé » et « Passer le générique » sur les sites de streaming. Pour Firefox, Edge et Chrome.
 
-[English version](README.md)
+[English version](README.md) · [Le site, avec un lecteur à essayer](https://glime32.github.io/earskip/fr/)
+
+![Un lecteur de démonstration montre « Passer l'intro », Earskip appuie dessus, la vidéo saute à la fin de l'opening](docs/demo-fr.webp)
 
 Il n'y a rien à régler. Quand le site montre son bouton « Passer », Earskip appuie dessus. Si tu reviens en arrière pour regarder l'opening, elle le laisse jouer.
 
@@ -29,4 +31,4 @@ Toutes les 0,4 seconde, sur les sites de la liste, Earskip cherche un bouton vis
 
 Certains lecteurs n'ont aucun bouton « Passer ». L'idée est de reconnaître un opening à sa musique, sur ton ordinateur, d'un épisode à l'autre, sur les sites que tu choisis. Ce n'est pas commencé. Les idées sont les bienvenues dans les tickets.
 
-Licence MIT. Sans lien avec les services cités ; leurs noms appartiennent à leurs propriétaires.
+Le code est sous licence MIT. Les images viennent de « Sol Levante » (2020), Akira Saitoh, Production I.G, Netflix, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr), remontées : voir [CREDITS](CREDITS.md). Sans lien avec les services cités ; leurs noms appartiennent à leurs propriétaires.

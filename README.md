@@ -2,7 +2,9 @@
 
 Presses "Skip intro", "Skip recap" and "Skip credits" for you on streaming sites. For Firefox, Edge and Chrome.
 
-[Version française](README.fr.md)
+[Version française](README.fr.md) · [Site with a working demo](https://glime32.github.io/earskip/)
+
+![A demo player shows “Skip intro”, Earskip presses it, the video jumps to the end of the opening](docs/demo-en.webp)
 
 There is nothing to set up. When the site shows its Skip button, Earskip presses it. If you go back to watch the opening, it lets it play.
 
@@ -44,4 +46,4 @@ Some players have no Skip button at all. The plan is to recognise an opening by 
 
 [SkipIntro](https://addons.mozilla.org/firefox/addon/skipintro-adn-crunchyroll/), [Skippr](https://addons.mozilla.org/firefox/addon/skippr/) and [Intro Skipper](https://addons.mozilla.org/firefox/addon/introskipper/), open source too, helped us find how some sites name their buttons.
 
-MIT license. Not affiliated with any of the services above; their names belong to their owners.
+The code is under the MIT license. The pictures come from “Sol Levante” (2020) by Akira Saitoh, Production I.G, Netflix, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), re-edited: see [CREDITS](CREDITS.md). Not affiliated with any of the services above; their names belong to their owners.
