@@ -276,6 +276,7 @@ setInterval(() => {
   const now = performance.now(), dt = now - last;
   last = now;
   if (adOn) return;
+  if (video.seeking) { live = null; return; } // a site only looks at the time once the picture is there
   const [kind] = windowAt(video.currentTime) || [null];
   live = player.draw(kind, video.currentTime);
   if (live && !video.paused && !video.seeking && !returned.has(id(live.kind))) log.offered[id(live.kind)] = (log.offered[id(live.kind)] || 0) + Math.min(dt, 200);

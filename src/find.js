@@ -86,15 +86,14 @@ function card(button, label) {
 }
 
 // Crunchyroll leaves its button in the page with its last text, and shows it again with the controls. That old text offers nothing:
-// it must have appeared in this episode, less than 30 seconds ago, and the video must not have jumped since.
+// it must have appeared since the video last jumped or changed, and less than 30 seconds ago.
 const written = new WeakMap();
 function fresh(video, button, said) {
-  const { currentSrc: src, currentTime: at } = video;
-  const text = written.get(button);
-  if (text?.said !== said) return !!written.set(button, { said, src, last: at, until: at + 30 });
-  if (text.src !== src || Math.abs(at - text.last) > 3) text.until = 0;
-  text.last = at;
-  return at < text.until;
+  if (written.get(button)?.said !== said) written.set(button, { said, until: video.currentTime + 30 });
+  return video.currentTime < written.get(button).until;
+}
+function outdate(roots) {
+  for (const button of all(roots, 'button, [role="button"]')) written.set(button, { said: kindOf(labelOf(button)), until: 0 });
 }
 
 // Players draw the button over the picture, or on the black bars around it.

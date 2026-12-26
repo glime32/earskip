@@ -1,12 +1,25 @@
 // node test/browsers.mjs firefox|edge|chromium [path]
 // One button at a time, in a real, invisible browser. Whole evenings are in test/sessions.mjs.
-// ONLY=sites, ONLY=marks or ONLY=rules runs one third of it; the three can run at the same time.
+// ONLY=sites, marks, rules or page (the demo of the site) runs one part of it; they can all run at the same time.
 import { readFileSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
 import { open, wait } from './harness.mjs';
 
 const [kind = 'firefox', given] = process.argv.slice(2);
 const part = (name) => (process.env.ONLY ?? name) === name;
-const html = readFileSync(new URL('pages/player.html', import.meta.url));
+const home = 'glime32.github.io';
+const root = join(import.meta.dirname, '..');
+
+function answer(req) {
+  if (req.headers.host !== home) return [readFileSync(join(root, 'test/pages/player.html')), 'text/html'];
+  const path = normalize(new URL(req.url, `https://${home}`).pathname).replace('/earskip/', '/').replace(/\/$/, '/index.html');
+  const type = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webm': 'video/webm', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' }[extname(path)] || 'application/octet-stream';
+  try {
+    return [readFileSync(join(root, path.startsWith('/src/') ? '' : 'site', path)), type];
+  } catch {
+    return null;
+  }
+}
 
 const player = (host, path, html, more = {}) => `https://${host}${path}?${new URLSearchParams({ html, ...more })}`;
 const button = (text, attributes = '') => `<button ${attributes}>${text}</button>`;
@@ -105,8 +118,30 @@ async function rules() {
   check('intros switched off in the popup', !s.clicks && s.now > 2, s);
 }
 
+// The demo of the site, played by the extension's own files.
+async function page() {
+  const see = () => b.run('({ now: document.querySelector("video").currentTime, line: document.querySelector(".line.on")?.dataset.line, sites: document.querySelector(".names").textContent, stores: document.querySelectorAll("#get li").length })');
+  const wantPage = async (test, ms) => { let s; for (const end = Date.now() + ms; Date.now() < end; await wait(100)) { s = await see(); if (test(s)) break; } return s; };
+  for (const path of ['/earskip/', '/earskip/fr/']) {
+    await b.goto(`https://${home}${path}`);
+    await wait(500);
+    await b.run('document.querySelector("[data-demo=opening]").click()');
+    const s = await wantPage((x) => x.now >= 19.5, 12000);
+    check(`${path}: the demo presses`, s.now >= 19.5 && s.now < 22 && s.line === 'pressed' && s.sites.includes('ADN') && s.stores === 3, s);
+  }
+  await b.run('document.querySelector("[data-demo=back]").click()');
+  await wantPage((x) => x.now < 10, 3000);
+  let s = await wantPage((x) => x.now > 12.5, 6000);
+  check('the demo lets the opening play after going back', s.now > 12.5 && s.now < 15 && s.line === 'back', s);
+  await b.run('document.querySelector("[data-do=earskip]").click()');
+  await wantPage((x) => x.now < 9, 3000);
+  s = await wantPage((x) => x.now > 12.5, 9000);
+  check('the demo waits when switched off', s.now > 12.5 && s.now < 15 && s.line === 'off', s);
+  if (process.env.SHOT) await b.shot(process.env.SHOT);
+}
+
 try {
-  b = await open(kind, given, () => [html, 'text/html']);
+  b = await open(kind, given, answer);
   console.log(b.version);
   for (const [name, [host, path, html, what = 'intro', more = {}]] of Object.entries(part('sites') ? sites : {})) {
     await b.goto(player(host, path, html, more));
@@ -120,6 +155,7 @@ try {
     check(`${name}, all marks gone`, s.presses === 1 && s.now > 60, s);
   }
   if (part('rules')) await rules();
+  if (part('page')) await page();
 } catch (e) {
   failed++;
   console.log('FAILED', e);

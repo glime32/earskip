@@ -37,9 +37,12 @@ The first run found 17 wrong presses in 91 evenings, on titles such as "Skip Bea
 
 - a label that says more than "skip" and the name of the part, a button inside a list, a button with a title in it;
 - credits in the first half of an episode, and an opening in the second half;
-- on Crunchyroll, a text that did not appear in this episode in the last 30 seconds of video.
+- on Crunchyroll, a text that has been there for more than 30 seconds, or since before the video jumped or changed;
+- a button that the person has just pressed, and any button while the video is jumping.
 
-This last rule has a price: leave an episode before its credits, and Earskip may miss the next opening on Crunchyroll. Missing a button is better than going back in time.
+On December 26, 2026, after these changes: 184 evenings in Firefox 162 and Edge 159, 194 right presses, none wrong, none missed. The film was "Sol Levante" in Edge, a test pattern in Firefox.
+
+The rule for Crunchyroll has a price: leave an episode before its credits, and Earskip may miss the next opening there. Missing a button is better than going back in time.
 
 ## Replayed pages
 

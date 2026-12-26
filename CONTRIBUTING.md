@@ -7,13 +7,17 @@ There is nothing to build. Clone the repository and load it:
 
 ## Good first contributions
 
-**Check a site you subscribe to.** Most sites need a paid account, so nobody can test them all. Watch one episode, then open an issue that says what happened. "It works on Hulu, version 0.1.0" is useful.
+**Check a site you subscribe to.** Most sites need a paid account, so nobody can test them all. Watch one episode, then open an issue that says what happened. "It works on Hulu, version 0.1.0" is useful. `tools/trial.sh` makes a copy of the extension with a small panel that says YES or NO: [two minutes](docs/players/README.md).
 
 **Add the words of your language.** They are in `src/find.js`: one list for "skip", one for each kind of button, one for ads. Add the exact text you see on screen to `test/labels.test.mjs` as well.
 
 **Translate the popup.** Copy `_locales/en/messages.json` to `_locales/<your language>/` and translate the `message` values. There are eleven short lines.
 
-**Add a site.** One entry in `src/sites.js`, its address in `manifest.json`, and a line in the `sites` list of `test/browsers.mjs`.
+**Add a site.** One entry in `src/sites.js`, its address in `manifest.json`, a line in the `sites` list of `test/browsers.mjs`, and a page in `docs/players`.
+
+**Improve the site.** It is in `site/`: two hand-written pages, one style sheet, one script. `sh tools/site.sh && node tools/serve.mjs` shows it on your computer. The demo player runs the real files of `src/`, so a change there shows up on the page, and `ONLY=page node test/browsers.mjs firefox` checks that it still presses.
+
+**Translate the site.** Copy `site/fr/` to `site/<your language>/`, translate the texts, and add a link to it in the header of each page.
 
 ## What we accept
 

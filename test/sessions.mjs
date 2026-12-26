@@ -121,7 +121,7 @@ async function trouble(p, b) {
   await sim('go(1)');
   if (has(site, 'recap')) await until(pressed('1:recap'));
   await sim('seek(13)');
-  await until(pressed('1:intro'));
+  await until((r) => r.right['1:intro'] && r.now > 30);
   await sim('lang("pl")');
   await sim('seek(-31)');
   if (has(site, 'credits')) await until(pressed('1:credits')); else await wait(1500);

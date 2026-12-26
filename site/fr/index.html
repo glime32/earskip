@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'">
+<title>Earskip : appuie sur « Passer l'intro » à ta place</title>
+<meta name="description" content="Une petite extension gratuite qui appuie à ta place sur « Passer l'intro », « Passer le résumé » et « Passer le générique » sur les sites de streaming. Code ouvert, ni compte, ni pistage.">
+<meta property="og:title" content="Tu connais la chanson. Earskip appuie sur « Passer ».">
+<meta property="og:description" content="Une petite extension gratuite pour les sites de streaming. Code ouvert, ni compte, ni pistage.">
+<meta property="og:image" content="https://glime32.github.io/earskip/media/card-fr.jpg">
+<meta property="og:url" content="https://glime32.github.io/earskip/fr/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://glime32.github.io/earskip/fr/">
+<link rel="alternate" hreflang="en" href="https://glime32.github.io/earskip/">
+<link rel="alternate" hreflang="fr" href="https://glime32.github.io/earskip/fr/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../src/sites.js" defer></script>
+<script src="../src/find.js" defer></script>
+<script src="../stores.js" defer></script>
+<script src="../player.js" defer></script>
+<script src="../src/content.js" defer></script>
+</head>
+<body>
+<a class="jump" href="#get">Aller après le lecteur</a>
+<header>
+<strong>Earskip</strong>
+<nav>
+<a class="wide" href="#where">Sites</a>
+<a class="wide" href="#asks">Vie privée</a>
+<a href="https://github.com/glime32/earskip">Code source</a>
+<a href="../" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+
+<main>
+<section class="player" aria-label="Lecteur de démonstration">
+<div class="screen">
+<video poster="../media/poster.webp" width="1280" height="720" preload="none" muted playsinline controls>
+<source src="../media/episode.webm" type='video/webm; codecs="av01.0.05M.08, opus"'>
+<source src="../media/episode.mp4" type="video/mp4">
+</video>
+<p class="toast" aria-hidden="true">Intro passée</p>
+<h1 class="line on" data-line="title">Tu connais la chanson.<br><i>Earskip appuie sur « Passer ».</i></h1>
+<p class="line" data-line="episode" aria-hidden="true">L'épisode commence.<br>Elle ne touche à rien.</p>
+<p class="line" data-line="opening" aria-hidden="true">L'opening commence.</p>
+<p class="line" data-line="pressed" aria-hidden="true"><i>Earskip a appuyé sur « Passer ».</i></p>
+<p class="line" data-line="you" aria-hidden="true">Cette fois, c'est toi qui as appuyé.</p>
+<p class="line" data-line="again" aria-hidden="true">Tu veux l'écouter ? Reviens en arrière.<br><i>Elle le laissera jouer.</i></p>
+<p class="line" data-line="back" aria-hidden="true">Tu es revenu en arrière.<br><i>Elle laisse jouer l'opening.</i></p>
+<p class="line" data-line="off" aria-hidden="true">Sans Earskip,<br>le bouton t'attend.</p>
+<button class="skip" type="button" hidden>Passer l'intro</button>
+</div>
+<div class="bar" hidden>
+<div class="track">
+<svg class="arc" aria-hidden="true"><path pathLength="1"/><path/></svg>
+<span class="intro"></span><span class="played"></span><span class="head"></span>
+<input type="range" min="0" max="28.66" step="0.01" value="0" aria-label="Position dans l'épisode">
+</div>
+<div class="controls">
+<button type="button" data-do="play" aria-label="Lire" data-other="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M5 3L21 12L5 21Z"/><path class="b" d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg></button>
+<button type="button" data-do="sound" aria-label="Mettre le son" data-other="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H7L13 4V20L7 15H2Z"/><path class="a line-art" d="M16 9L22 15M22 9L16 15"/><path class="b line-art" d="M16.5 8.5Q19 12 16.5 15.5M19.5 6Q23.5 12 19.5 18"/></svg></button>
+<span class="time" role="timer" aria-label="Temps">0:00 / 0:28</span>
+<button class="switch" type="button" data-do="earskip" role="switch" aria-checked="true">Earskip</button>
+<button class="switch wide" type="button" data-do="lines" role="switch" aria-checked="true">Sous-titres</button>
+<button type="button" data-do="full" aria-label="Plein écran" data-other="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="line-art" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+</div>
+</section>
+
+<ul class="get" id="get" aria-label="Installer Earskip" data-add="Ajouter à *" data-soon="*, bientôt"></ul>
+
+<p class="credit"><a href="https://opencontent.netflix.com">« Sol Levante »</a> (2020), Akira Saitoh, Production I.G, Netflix. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>. Extraits remontés, couleurs relevées. Le film n'a pas d'opening : c'est le volcan qui joue ce rôle.</p>
+
+<section id="what">
+<h2>Ce qu'elle fait</h2>
+<dl class="cues">
+<div><dt><button type="button" data-demo="opening" aria-label="Montre-moi, à partir de 0:06">0:09</button></dt><dd><b>Opening</b></dd><dd>Le site montre son propre bouton « Passer ». Earskip appuie dessus.</dd></div>
+<div><dt><button type="button" data-demo="back" aria-label="Montre-moi le retour en arrière">0:09 encore</button></dt><dd><b>Tu reviens</b></dd><dd>Celui-là, tu veux l'écouter. Elle laisse jouer l'opening.</dd></div>
+<div><dt>À tout moment</dt><dd><b>Résumé, générique</b></dd><dd>Pareil. Tu peux éteindre chaque sorte à part.</dd></div>
+<div><dt>Jamais</dt><dd><b>Pubs</b></dd><dd>Elle n'y touche pas, même quand elles peuvent se passer.</dd></div>
+<div><dt>Dans le doute</dt><dd><b>Elle attend</b></dd><dd>Mieux vaut rater un bouton que sauter une scène.</dd></div>
+</dl>
+</section>
+
+<section id="where">
+<h2>Où elle marche</h2>
+<div>
+<p class="names"></p>
+<noscript><p>La liste est dans <a href="https://github.com/glime32/earskip/blob/main/README.fr.md#sites">le README</a>.</p></noscript>
+<p>Essayée sur des lecteurs simulés, dans de vrais navigateurs, et pour Prime Video sur des pages enregistrées. Rien n'a encore été vu sur un vrai site en direct, parce qu'il faut un abonnement. Si tu en as un, regarde un épisode et <a href="https://github.com/glime32/earskip/issues/new/choose">dis-nous ce qui s'est passé</a>.</p>
+<p>Certains sites de streaming interdisent ce genre d'outil dans leurs conditions. Earskip appuie seulement sur un bouton qu'ils affichent déjà, et c'est à toi de choisir si tu l'utilises chez eux.</p>
+</div>
+</section>
+
+<section id="asks">
+<h2>Ce qu'elle demande</h2>
+<div>
+<p>L'accès à ces sites, et à aucune autre page que tu visites.</p>
+<p>Elle n'envoie rien : ni compte, ni mesure d'audience, ni serveur. Cinq réglages oui/non restent dans ton navigateur et partent avec elle. <a href="https://github.com/glime32/earskip/blob/main/PRIVACY.md">Vie privée, en entier</a>.</p>
+</div>
+</section>
+
+<section id="code">
+<h2>Comment elle est faite</h2>
+<div>
+<p>Moins de 300 lignes de JavaScript, licence MIT, rien à compiler. Le lecteur en haut de cette page tourne avec ces mêmes fichiers.</p>
+<p>Trois façons d'aider : vérifier un site où tu es abonné, ajouter les mots de ta langue, ajouter un service qui a ses droits. <a href="https://github.com/glime32/earskip/blob/main/CONTRIBUTING.md">Commence ici</a>.</p>
+<p>Pourquoi « ear », l'oreille ? L'idée est de reconnaître un opening à sa musique, pour les lecteurs sans bouton « Passer ». La version 1 ne le fait pas.</p>
+</div>
+</section>
+<section id="install">
+<h2>L'installer</h2>
+<div>
+<ul class="get" data-add="Ajouter à *" data-soon="*, bientôt"></ul>
+<p>Gratuite, sur ordinateur. Firefox 140 ou plus récent.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<p>Fait par <a href="https://github.com/glime32">glime32</a>, avec l'aide d'une IA. Sans lien avec les services cités. Leurs noms appartiennent à leurs propriétaires.</p>
+</footer>
+</body>
+</html>

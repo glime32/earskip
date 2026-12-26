@@ -6,7 +6,9 @@
   chrome.storage.local.get(options).then((saved) => Object.assign(options, saved));
   chrome.storage.onChanged.addListener((changes) => {
     for (const [key, { newValue }] of Object.entries(changes)) if (key in options) options[key] = newValue ?? true;
+    if (site.lingers) outdate(rootsOf(document));
   });
+  if (site.lingers) for (const type of ['seeking', 'emptied', 'loadstart']) document.addEventListener(type, () => outdate(rootsOf(document)), true);
 
   let episode = {};
   let presses = {}; // by kind, for this episode: { count, at, time, done, told }
@@ -28,8 +30,18 @@
         button.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, cancelable: true }));
       }
     }
+    ours = true;
     button.click();
+    ours = false;
   }
+
+  // The person can be faster: their press counts, and the button is theirs for this episode.
+  let ours = false;
+  document.addEventListener('click', (e) => {
+    const video = !ours && playingVideo(rootsOf(document));
+    const found = video && findSkip(site, rootsOf(document), video);
+    if (found && e.composedPath().includes(found.button)) presses[found.kind] = { count: 3, at: 0, time: 0, done: true, told: true };
+  }, true);
 
   const since = (p) => (performance.now() - p.at) / 1000;
 
@@ -39,7 +51,8 @@
     if (!options.on) return;
     const roots = rootsOf(document);
     const video = playingVideo(roots);
-    if (!video) return;
+    if (!video || video.seeking) return; // while it jumps, the button on screen belongs to where it was
+    const found = findSkip(site, roots, video);
 
     // Prime Video keeps the same address from one episode to the next, hence the source and the duration.
     // The duration of a stream moves a little while it loads.
@@ -53,7 +66,6 @@
       presses = {};
     }
 
-    const found = findSkip(site, roots, video);
     for (const [kind, p] of Object.entries(presses)) {
       if (found?.kind !== kind) p.done = true;
       if (p.told) continue;
@@ -65,7 +77,7 @@
 
     // One success per kind and per episode: whoever goes back to watch the opening gets to watch it.
     const p = (presses[found.kind] ??= { count: 0, at: 0, time: 0, done: false, told: false });
-    if (p.done || p.count === 3 || (p.count && (since(p) < 3 || video.seeking || video.readyState < 3))) return;
+    if (p.done || p.count === 3 || (p.count && (since(p) < 3 || video.readyState < 3))) return;
     p.count += 1;
     p.at = performance.now();
     p.time = video.currentTime;
