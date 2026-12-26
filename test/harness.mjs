@@ -97,7 +97,12 @@ async function chromium(path, work, port) {
     const page = (method, params) => call(method, params, { sessionId });
     return {
       front: () => page('Page.bringToFront'),
-      goto: async (url) => { await page('Page.navigate', { url }); await wait(300); },
+      goto: async (url) => {
+        const { errorText } = await page('Page.navigate', { url });
+        if (errorText) throw new Error(`${url}: ${errorText}`);
+        // Until the scripts of the page have run, as with Firefox: a slow machine takes its time.
+        await page('Runtime.evaluate', { expression: 'new Promise((ok) => document.readyState === "loading" ? addEventListener("DOMContentLoaded", ok) : ok())', awaitPromise: true });
+      },
       run: async (code) => {
         const r = await page('Runtime.evaluate', { expression: `(async () => await (${code}))()`, awaitPromise: true, returnByValue: true, userGesture: true });
         if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
