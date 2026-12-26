@@ -1,0 +1,22 @@
+name: A button was missed
+description: A "Skip" button stayed on screen, or something was skipped by mistake.
+labels: [site]
+body:
+  - type: input
+    id: site
+    attributes: { label: Site, placeholder: Disney+ }
+    validations: { required: true }
+  - type: input
+    id: text
+    attributes: { label: What the button says, description: Exactly as written, in your language., placeholder: Passer l'intro }
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and version, placeholder: Firefox 162 }
+    validations: { required: true }
+  - type: textarea
+    id: html
+    attributes:
+      label: The button's code (optional, it helps a lot)
+      description: Right-click the button, choose Inspect, then copy the outer HTML of the highlighted line. Please check that it holds nothing personal.
+      render: html

@@ -1,0 +1,47 @@
+# Pastintro
+
+Presses "Skip intro", "Skip recap" and "Skip credits" for you on streaming sites. For Firefox, Edge and Chrome.
+
+[Version française](README.fr.md)
+
+There is nothing to set up. When the site shows its Skip button, Pastintro presses it. If you go back to watch the opening, it lets it play.
+
+- It never presses "Skip ad".
+- It sends nothing: no account, no analytics, no server. [Privacy](PRIVACY.md)
+- It asks for access to the listed sites only, not to every page you visit.
+- About 200 lines of JavaScript, no dependency, nothing to build.
+
+## Sites
+
+| Site | Fake player | Real site |
+|---|---|---|
+| Netflix | works | not checked yet |
+| Prime Video | works | not checked yet |
+| Disney+ | works | not checked yet |
+| Crunchyroll | works | not checked yet |
+| ADN | works | not checked yet |
+| Max | works | not checked yet |
+| Apple TV | works | not checked yet |
+| Paramount+ | works | not checked yet |
+| Hulu | works | not checked yet |
+| Peacock | works | not checked yet |
+
+"Fake player" is a test page that imitates the site's button, run in real Firefox and Edge. Real sites need a subscription. If you have one, [tell us whether it works](CONTRIBUTING.md): it takes one episode.
+
+## Install
+
+The stores will be linked here once the extension is published. Until then, [load it from the folder](CONTRIBUTING.md).
+
+## How it works
+
+Every 0.4 seconds, on the listed sites, Pastintro looks for a visible button near a playing video. It knows the marks some sites put on their buttons, and what the buttons say in about a dozen languages. It presses once per kind of button and per episode, then checks that the video moved. If the video did not move, it tries twice more, then stops.
+
+## Next
+
+Some players have no Skip button at all. The plan is to recognise an opening by its music, on your computer, from one episode to the next, on sites you choose. It is not started. Ideas are welcome in the issues.
+
+## Thanks
+
+[SkipIntro](https://addons.mozilla.org/firefox/addon/skipintro-adn-crunchyroll/), [Skippr](https://addons.mozilla.org/firefox/addon/skippr/) and [Intro Skipper](https://addons.mozilla.org/firefox/addon/introskipper/), open source too, helped us find how some sites name their buttons.
+
+MIT license. Not affiliated with any of the services above; their names belong to their owners.
