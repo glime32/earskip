@@ -22,6 +22,7 @@ function rpc(send) {
       pending.delete(m.id);
       m.error ? p[1](new Error(JSON.stringify(m.error) + (m.message || ''))) : p[0](m.result);
     },
+    fail: (error) => { for (const [, ko] of pending.values()) ko(error); pending.clear(); },
   };
 }
 
@@ -76,9 +77,16 @@ async function firefox(path, work, port) {
 
 async function chromium(path, work, port) {
   const child = spawn(path, ['--headless=new', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${work}/profile`, `--proxy-server=127.0.0.1:${port}`,
-    '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', 'about:blank'],
+    '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
+    // GitHub's machines may refuse the sandbox, and the browser stops at once. Only our own pages are opened here.
+    ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: 'disabled:' } });
-  const { call, receive } = rpc((t) => child.stdio[3].write(`${t}\0`));
+  const { call, receive, fail } = rpc((t) => child.stdio[3].write(`${t}\0`));
+  let said = '';
+  child.stderr.on('data', (d) => { said = (said + d).slice(-2000); });
+  for (const pipe of [child.stdio[3], child.stdio[4]]) pipe.on('error', () => {}); // the end of the browser says more
+  child.on('error', fail);
+  child.on('close', (code, signal) => fail(new Error(`the browser stopped (${signal || code}): ${said}`)));
   let rest = '';
   child.stdio[4].on('data', (d) => { const parts = (rest + d).split('\0'); rest = parts.pop(); parts.forEach(receive); });
   const { product } = await call('Browser.getVersion');
