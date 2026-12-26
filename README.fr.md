@@ -31,6 +31,6 @@ Toutes les 0,4 seconde, sur les sites de la liste, Earskip cherche un bouton vis
 
 ## La suite
 
-Certains lecteurs n'ont aucun bouton « Passer ». Nous étudions si un opening peut se reconnaître à sa musique, sur ton ordinateur, sur les sites que tu choisis. C'est une expérience, pas une promesse. Les idées sont les bienvenues dans les tickets.
+Certains lecteurs n'ont aucun bouton « Passer ». Nous avons essayé de reconnaître un opening à sa musique, sur 29 épisodes de cinq séries libres : 9 openings trouvés sur 24, aucun avant le quatrième épisode. Ce n'est pas assez, donc ce n'est pas dans Earskip. Nous y reviendrons si nous en trouvons 8 sur 10 dès le troisième épisode.
 
 Le code est sous licence MIT. Les images viennent de « Sol Levante » (2020), Akira Saitoh, Production I.G, Netflix, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr), remontées : voir [CREDITS](CREDITS.md). Sans lien avec les services cités ; leurs noms appartiennent à leurs propriétaires.

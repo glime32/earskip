@@ -44,7 +44,7 @@ Every 0.4 seconds, on the listed sites, Earskip looks for a visible button near 
 
 ## Next
 
-Some players have no Skip button at all. We are studying whether an opening can be recognised by its music, on your computer, on sites you choose. It is an experiment, not a promise. Ideas are welcome in the issues.
+Some players have no Skip button at all. We tried to recognise an opening by its music, on 29 episodes of five freely licensed series: 9 openings found out of 24, none before the fourth episode. That is not good enough, so it is not in Earskip. We will look at it again if we can find 8 out of 10 by the third episode.
 
 ## Thanks
 
