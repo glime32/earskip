@@ -70,6 +70,11 @@ function seek(t) {
 
 function play() {
   started = true;
+  if (video.poster) {
+    const shown = () => video.removeAttribute('poster');
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(shown);
+    else video.addEventListener('playing', shown, { once: true });
+  }
   video.play().catch(() => {});
 }
 
@@ -79,7 +84,6 @@ function newEpisode(at = 0) {
   episode += 1;
   pressed = null;
   pressedAt = -Infinity;
-  video.removeAttribute('poster');
   const file = video.currentSrc || $('source').src;
   video.src = `${file.split('#')[0]}#${episode}`;
   video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
