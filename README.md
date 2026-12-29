@@ -36,6 +36,8 @@ Some streaming sites forbid tools like this one in their terms. Earskip only pre
 
 ## Install
 
+**Download:** [latest release](https://github.com/glime32/earskip/releases/latest), ready to use.
+
 The stores will be linked here once the extension is published. Until then, [load it from the folder](CONTRIBUTING.md).
 
 ## How it works

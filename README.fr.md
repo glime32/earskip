@@ -23,6 +23,8 @@ Certains sites de streaming interdisent ce genre d'outil dans leurs conditions. 
 
 ## Installer
 
+**Télécharger :** [dernière version](https://github.com/glime32/earskip/releases/latest), prêt à servir.
+
 Les liens des boutiques arriveront ici à la sortie. En attendant, [charge le dossier](CONTRIBUTING.md).
 
 ## Comment ça marche
